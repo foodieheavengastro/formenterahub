@@ -1,0 +1,72 @@
+import { test, expect, type Page } from '@playwright/test';
+
+async function fillCandidate(page: Page) {
+  await page.goto('/trabajo');
+  await page.getByLabel('Nombre y apellidos').fill('Ana López');
+  await page.getByLabel('Email').fill('ana@example.com');
+  await page.getByLabel('Teléfono / WhatsApp').fill('+39 333 123 4567');
+  await page.getByLabel('Camarero/a').check();
+  await page.getByLabel('Castellano').check();
+  await page.getByLabel('Disponible desde').fill('2027-04-01');
+  await page.getByLabel('Toda la temporada').selectOption('si');
+  await page.getByLabel('Alojamiento').selectOption('busco');
+}
+
+test('candidato válido con CV llega a gracias', async ({ page }) => {
+  await fillCandidate(page);
+  await page.getByLabel(/CV/).setInputFiles({ name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test') });
+  await page.getByLabel(/política de privacidad/).check();
+  await page.getByRole('button', { name: 'Enviar' }).click();
+  await expect(page).toHaveURL(/\/gracias\?tipo=trabajo/);
+  await expect(page.getByRole('heading', { name: '¡Recibido!' })).toBeVisible();
+});
+
+test('sin consentimiento muestra error y conserva lo escrito', async ({ page }) => {
+  await fillCandidate(page);
+  await page.getByRole('button', { name: 'Enviar' }).click();
+  await expect(page.getByText('Tienes que aceptar la política de privacidad')).toBeVisible();
+  await expect(page.getByLabel('Nombre y apellidos')).toHaveValue('Ana López');
+  await expect(page.getByLabel('Camarero/a')).toBeChecked();
+});
+
+test('CV de 5 MB muestra error', async ({ page }) => {
+  await fillCandidate(page);
+  await page.getByLabel(/CV/).setInputFiles({ name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(5 * 1024 * 1024) });
+  await expect(page.getByText('El CV no puede superar 4 MB')).toBeVisible();
+});
+
+test('busco personal válido llega a gracias', async ({ page }) => {
+  await page.goto('/personal');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Busco personal para mi negocio');
+  await page.getByLabel('Nombre del negocio').fill('Chiringuito Sol');
+  await page.getByLabel('Persona de contacto').fill('Pep');
+  await page.getByLabel('Teléfono / WhatsApp').fill('971000000');
+  await page.getByLabel('Email').fill('pep@example.com');
+  await page.getByLabel('Tipo de negocio').selectOption('Chiringuito');
+  await page.getByLabel('Barra').check();
+  await page.getByLabel('¿Cuántas personas?').fill('2');
+  await page.getByLabel('Fecha de incorporación').fill('2027-05-01');
+  await page.getByLabel('¿Ofreces alojamiento?').selectOption('no');
+  await page.getByLabel(/política de privacidad/).check();
+  await page.getByRole('button', { name: 'Enviar' }).click();
+  await expect(page).toHaveURL(/\/gracias\?tipo=personal/);
+});
+
+test('tengo un negocio válido llega a gracias', async ({ page }) => {
+  await page.goto('/negocio');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quiero más clientes');
+  await page.getByLabel('Nombre del negocio').fill('Motos Sa Savina');
+  await page.getByLabel('Persona de contacto').fill('Laura');
+  await page.getByLabel('Teléfono / WhatsApp').fill('600111222');
+  await page.getByLabel('Email').fill('l@example.com');
+  await page.getByLabel('Tipo de negocio').selectOption('Tienda');
+  await page.getByLabel('Aparecer en el mapa').check();
+  await page.getByLabel(/política de privacidad/).check();
+  await page.getByRole('button', { name: 'Enviar' }).click();
+  await expect(page).toHaveURL(/\/gracias\?tipo=negocio/);
+});
+
+test('campo trampa no visible', async ({ page }) => {
+  await page.goto('/trabajo');
+  await expect(page.locator('input[name="website"]')).toBeHidden();
+});

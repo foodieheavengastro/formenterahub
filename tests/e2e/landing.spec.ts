@@ -26,5 +26,5 @@ test('privacidad y gracias existen', async ({ page }) => {
   await page.goto('/privacidad');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Política de privacidad');
   await page.goto('/gracias?tipo=trabajo');
-  await expect(page.getByText('¡Recibido!')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '¡Recibido!' })).toBeVisible();
 });
