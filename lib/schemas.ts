@@ -48,7 +48,11 @@ export const hiringSchema = z.object({
   email,
   businessType: z.enum(BUSINESS_TYPES, "Elige el tipo de negocio"),
   rolesNeeded: z.array(z.enum(JOB_ROLES)).min(1, "Elige al menos un puesto"),
-  headcount: z.number().int().min(1, "Mínimo 1").max(50, "Máximo 50"),
+  headcount: z
+    .number("Escribe cuántas personas necesitas")
+    .int("Escribe un número entero")
+    .min(1, "Mínimo 1")
+    .max(50, "Máximo 50"),
   startDate: date,
   offersHousing: z.boolean(),
   notes: optionalText(1000),
@@ -74,11 +78,28 @@ export type HiringInput = z.infer<typeof hiringSchema>;
 export type BusinessLeadInput = z.infer<typeof businessLeadSchema>;
 
 export const CV_MAX_BYTES = 4 * 1024 * 1024;
-const CV_EXTENSIONS = ["pdf", "doc", "docx", "jpg", "jpeg", "png"];
+const CV_TYPES: Record<string, string> = {
+  pdf: "application/pdf",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+};
+const CV_EXTENSIONS = Object.keys(CV_TYPES);
+
+function extensionOf(name: string): string {
+  return name.split(".").pop()?.toLowerCase() ?? "";
+}
+
+/** Tipo de archivo según la extensión (no nos fiamos del que manda el navegador). */
+export function cvContentType(name: string): string {
+  return CV_TYPES[extensionOf(name)] ?? "application/octet-stream";
+}
 
 export function validateCvFile(file: File | null): { ok: true } | { ok: false; error: string } {
   if (!file || file.size === 0) return { ok: true };
-  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  const ext = extensionOf(file.name);
   if (!CV_EXTENSIONS.includes(ext)) return { ok: false, error: "Formato no permitido. Usa PDF, Word o imagen" };
   if (file.size > CV_MAX_BYTES) return { ok: false, error: "El CV no puede superar 4 MB" };
   return { ok: true };

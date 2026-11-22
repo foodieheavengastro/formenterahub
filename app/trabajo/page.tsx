@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import { FormShell } from "@/components/fields";
 import { SiteFooter } from "@/components/SiteFooter";
 import { CandidateForm } from "./CandidateForm";
+
+export const metadata: Metadata = {
+  title: "Busco trabajo en Formentera",
+  description: "Deja tu perfil y te avisamos de ofertas de trabajo en Formentera para la temporada.",
+};
 
 export default function Trabajo() {
   return (

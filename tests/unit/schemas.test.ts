@@ -62,3 +62,23 @@ describe('validateCvFile', () => {
   it('rechaza ejecutable', () =>
     expect(validateCvFile(fakeFile('cv.exe', 'application/x-msdownload', 1000))).toEqual({ ok: false, error: 'Formato no permitido. Usa PDF, Word o imagen' }));
 });
+
+describe('mensajes en castellano', () => {
+  it('número de personas decimal', () => {
+    const r = hiringSchema.safeParse({ ...validHiring, headcount: 2.5 });
+    expect(r.error?.issues[0].message).toBe('Escribe un número entero');
+  });
+  it('número de personas vacío', () => {
+    const r = hiringSchema.safeParse({ ...validHiring, headcount: Number('') === 0 ? NaN : NaN });
+    expect(r.error?.issues[0].message).toBe('Escribe cuántas personas necesitas');
+  });
+});
+
+describe('cvContentType', () => {
+  it('deduce el tipo por la extensión, no por el navegador', async () => {
+    const { cvContentType } = await import('@/lib/schemas');
+    expect(cvContentType('mi cv.PDF')).toBe('application/pdf');
+    expect(cvContentType('cv.docx')).toBe('application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    expect(cvContentType('foto.jpg')).toBe('image/jpeg');
+  });
+});

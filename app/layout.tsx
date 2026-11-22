@@ -6,7 +6,7 @@ const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://formenterahub.vercel.app"),
-  title: "FormenteraHub · Todo lo útil de Formentera",
+  title: { default: "FormenteraHub · Todo lo útil de Formentera", template: "%s · FormenteraHub" },
   description:
     "Trabajo, vivienda, eventos, planes y más en Formentera. Todo el año. Apúntate ya.",
 };

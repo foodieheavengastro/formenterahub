@@ -1,8 +1,9 @@
 import "server-only";
 import { getSupabase } from "./supabase";
-import type { BusinessLeadInput, CandidateInput, HiringInput } from "./schemas";
+import { isFakeBackend } from "./env";
+import { cvContentType, type BusinessLeadInput, type CandidateInput, type HiringInput } from "./schemas";
 
-const fake = () => process.env.E2E_FAKE_BACKEND === "1";
+const fake = isFakeBackend;
 
 function safeName(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9.]+/g, "-").slice(-60);
@@ -17,7 +18,7 @@ async function insert(table: string, row: Record<string, unknown>): Promise<void
 export async function uploadCv(cv: File): Promise<string> {
   const path = `${crypto.randomUUID()}-${safeName(cv.name)}`;
   if (fake()) return path;
-  const { error } = await getSupabase().storage.from("cvs").upload(path, cv, { contentType: cv.type || undefined });
+  const { error } = await getSupabase().storage.from("cvs").upload(path, cv, { contentType: cvContentType(cv.name) });
   if (error) throw new Error(`cvs: ${error.message}`);
   return path;
 }

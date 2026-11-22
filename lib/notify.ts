@@ -1,4 +1,5 @@
 import "server-only";
+import { isFakeBackend } from "./env";
 
 export type SubmissionKind = "trabajo" | "personal" | "negocio";
 
@@ -12,13 +13,14 @@ const SUBJECTS: Record<SubmissionKind, string> = {
 export async function notifyFounder(kind: SubmissionKind, summary: string): Promise<void> {
   const key = process.env.RESEND_API_KEY;
   const to = process.env.FOUNDER_EMAIL;
-  if (process.env.E2E_FAKE_BACKEND === "1" || !key || !to) {
+  if (isFakeBackend() || !key || !to) {
     console.log(`[notify] ${SUBJECTS[kind]}: ${summary}`);
     return;
   }
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      signal: AbortSignal.timeout(5000),
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: "FormenteraHub <onboarding@resend.dev>",
