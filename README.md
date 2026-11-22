@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FormenteraHub
 
-## Getting Started
+Web: https://formenterahub.vercel.app (fase 0: página "Próximamente").
 
-First, run the development server:
+## Ver quién se ha apuntado
+
+1. Entra en Supabase → proyecto **formenterahub** → **Table Editor**.
+2. Tablas:
+   - `candidates`: personas que buscan trabajo.
+   - `hiring_requests`: negocios que buscan personal.
+   - `business_leads`: negocios que quieren más clientes o publicidad.
+3. La columna `status` empieza en `nuevo`; cámbiala (p. ej. `contactado`) para llevar el seguimiento.
+
+Además, cada solicitud nueva te llega por email (variable `FOUNDER_EMAIL`).
+
+## Descargar un CV
+
+Supabase → **Storage** → bucket `cvs` (privado) → busca el archivo cuyo nombre aparece en la columna `cv_path` del candidato → **Download**.
+
+## Borrar los datos de alguien (RGPD)
+
+Borra su fila en la tabla y, si es candidato, su archivo en el bucket `cvs`.
+
+## Desarrollo
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev          # http://localhost:3000
+npx vitest run       # tests de lógica
+npx playwright test  # tests de navegador (usa E2E_FAKE_BACKEND=1, no toca la base de datos)
+npx vercel deploy --prod
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Variables de entorno (en Vercel → Settings → Environment Variables): ver `.env.example`.
+`E2E_FAKE_BACKEND` **nunca** debe estar activa en producción: descarta las solicitudes.
