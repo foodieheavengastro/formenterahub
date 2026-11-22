@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Logo } from "./Logo";
 
 type Values = Record<string, unknown> | undefined;
 type Errors = Record<string, string> | undefined;
@@ -144,8 +145,8 @@ export function Honeypot() {
 export function FormShell(props: { title: string; intro: ReactNode; children: ReactNode }) {
   return (
     <main className="mx-auto w-full max-w-xl px-4 pt-10 pb-6">
-      <Link href="/" className="text-sm text-sea underline">
-        ← Volver
+      <Link href="/" aria-label="Volver al inicio">
+        <Logo size={36} />
       </Link>
       <h1 className="mt-4 text-3xl font-bold text-sea-dark">{props.title}</h1>
       <p className="mt-2 text-ink/70">{props.intro}</p>

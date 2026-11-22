@@ -2,9 +2,11 @@
 
 @theme {
   --color-sea: #0e7490;
-  --color-sea-dark: #155e75;
+  --color-sea-dark: #0b4f63;
   --color-sand: #fbf7f0;
   --color-ink: #1c2526;
+  --color-turquoise: #5ec4c8;
+  --color-sunset: #f28c5b;
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
 }
 

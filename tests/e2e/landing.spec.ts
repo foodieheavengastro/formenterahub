@@ -28,3 +28,10 @@ test('privacidad y gracias existen', async ({ page }) => {
   await page.goto('/gracias?tipo=trabajo');
   await expect(page.getByRole('heading', { name: '¡Recibido!' })).toBeVisible();
 });
+
+test('muestra el logo y el icono de la pestaña', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('img', { name: 'Logo de FormenteraHub' })).toBeVisible();
+  await expect(page.locator('link[rel="icon"][href*="icon"]').first()).toHaveCount(1);
+  await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
+});

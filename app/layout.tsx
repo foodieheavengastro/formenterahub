@@ -5,12 +5,13 @@ import "./globals.css";
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://formenterahub.vercel.app"),
   title: "FormenteraHub · Todo lo útil de Formentera",
   description:
     "Trabajo, vivienda, eventos, planes y más en Formentera. Todo el año. Apúntate ya.",
 };
 
-export const viewport: Viewport = { themeColor: "#0e7490" };
+export const viewport: Viewport = { themeColor: "#0b4f63" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
