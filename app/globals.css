@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-sea: #0e7490;
-  --color-sea-dark: #0b4f63;
-  --color-sand: #fbf7f0;
-  --color-ink: #1c2526;
-  --color-turquoise: #5ec4c8;
-  --color-sunset: #f28c5b;
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --color-sea: #0e8c82;
+  --color-sea-dark: #0a3442;
+  --color-sand: #f7f3ea;
+  --color-ink: #10242b;
+  --color-turquoise: #2ec4b6;
+  --color-sunset: #f08a4b;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
 }
 
 body {

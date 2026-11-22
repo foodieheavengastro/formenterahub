@@ -13,7 +13,7 @@ export default function Home() {
     <>
       <main className="mx-auto w-full max-w-xl px-4 pt-8 pb-6">
         <Logo />
-        <span className="mt-8 block w-fit rounded-full bg-sunset/20 px-3 py-1 text-sm font-semibold text-sea-dark">
+        <span className="mt-8 block w-fit rounded-full bg-sunset/15 px-3 py-1 text-sm font-bold text-sea-dark">
           Próximamente
         </span>
         <h1 className="mt-4 text-4xl font-bold tracking-tight text-sea-dark">

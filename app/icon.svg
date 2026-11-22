@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-  <rect width="200" height="200" rx="44" fill="#0E7490"/>
-  <path d="M100 34c-28 0-50 22-50 50 0 36 50 84 50 84s50-48 50-84c0-28-22-50-50-50z" fill="#FBF7F0"/>
-  <clipPath id="p"><path d="M100 34c-28 0-50 22-50 50 0 36 50 84 50 84s50-48 50-84c0-28-22-50-50-50z"/></clipPath>
-  <g clip-path="url(#p)">
-    <circle cx="100" cy="86" r="17" fill="#F28C5B"/>
-    <path d="M40 96 Q55 88 70 96 T100 96 T130 96 T160 96 V200 H40Z" fill="#5EC4C8"/>
-    <path d="M40 112 Q55 104 70 112 T100 112 T130 112 T160 112 V200 H40Z" fill="#0B4F63"/>
-  </g>
+  <rect width="200" height="200" rx="48" fill="#0A3442"/>
+  <path d="M106 70 L188 44 L188 96 Z" fill="#2EC4B6" opacity=".9"/>
+  <path d="M94 70 L12 44 L12 96 Z" fill="#2EC4B6" opacity=".35"/>
+  <path d="M88 60 L100 44 L112 60 Z" fill="#F7F3EA"/>
+  <rect x="88" y="60" width="24" height="20" rx="3" fill="#F08A4B"/>
+  <path d="M90 84 H110 L116 160 H84 Z" fill="#F7F3EA"/>
+  <path d="M88.4 104 H111.6 L112.5 116 H87.5 Z M86.9 128 H113.1 L114 140 H86 Z" fill="#0A3442"/>
+  <rect x="70" y="160" width="60" height="6" rx="3" fill="#F7F3EA"/>
 </svg>
