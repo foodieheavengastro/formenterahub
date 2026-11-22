@@ -70,3 +70,15 @@ test('campo trampa no visible', async ({ page }) => {
   await page.goto('/trabajo');
   await expect(page.locator('input[name="website"]')).toBeHidden();
 });
+
+test('tras un error se mantiene la casilla y se avisa de volver a adjuntar el CV', async ({ page }) => {
+  await fillCandidate(page);
+  await page.getByLabel('Email').fill('no-es-email');
+  await page.getByLabel(/CV/).setInputFiles({ name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test') });
+  await page.getByLabel(/política de privacidad/).check();
+  await page.locator('form').evaluate((f: HTMLFormElement) => f.setAttribute('novalidate', ''));
+  await page.getByRole('button', { name: 'Enviar' }).click();
+  await expect(page.getByText('Escribe un email válido')).toBeVisible();
+  await expect(page.getByLabel(/política de privacidad/)).toBeChecked();
+  await expect(page.getByText('Vuelve a adjuntar tu CV')).toBeVisible();
+});

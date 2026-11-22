@@ -116,3 +116,17 @@ describe('submitBusinessLead', () => {
     expect((await run(submitBusinessLead(idle, lead())) as FormState).status).toBe('error');
   });
 });
+
+describe('conservar estado tras error', () => {
+  it('conserva el consentimiento marcado', async () => {
+    const f = candidate(); f.set('email', 'no-es-email');
+    const r = await run(submitCandidate(idle, f)) as FormState;
+    expect(r.values?.consent).toBe('on');
+  });
+  it('marca que había CV para pedir que se vuelva a adjuntar', async () => {
+    const f = candidate(); f.set('email', 'no-es-email');
+    f.set('cv', new File([new Uint8Array(10)], 'cv.pdf', { type: 'application/pdf' }));
+    const r = await run(submitCandidate(idle, f)) as FormState;
+    expect(r.values?.hadCv).toBe(true);
+  });
+});

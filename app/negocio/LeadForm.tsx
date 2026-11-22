@@ -24,13 +24,13 @@ export function LeadForm() {
       <Honeypot />
       <TextField name="businessName" label="Nombre del negocio" values={v} errors={e} />
       <TextField name="contactName" label="Persona de contacto" values={v} errors={e} />
-      <TextField name="phone" label="Teléfono / WhatsApp" type="tel" values={v} errors={e} />
+      <TextField name="phone" label="Teléfono / WhatsApp" type="tel" hint="Si no es español, con prefijo: +39, +44…" values={v} errors={e} />
       <TextField name="email" label="Email" type="email" values={v} errors={e} />
       <SelectField name="businessType" label="Tipo de negocio" options={BUSINESS_TYPES} values={v} errors={e} />
       <TextField name="webOrInstagram" label="Web o Instagram (opcional)" values={v} errors={e} />
       <CheckboxGroup name="interests" legend="¿Qué te interesa?" options={LEAD_INTERESTS} values={v} errors={e} />
       <TextField name="message" label="Mensaje (opcional)" textarea values={v} errors={e} />
-      <ConsentCheckbox errors={e} />
+      <ConsentCheckbox values={v} errors={e} />
       <FormMessage message={state.message} />
       <SubmitButton pending={pending} />
     </form>

@@ -34,7 +34,7 @@ describe('candidateSchema', () => {
   });
   it('rechaza teléfono inválido con mensaje en castellano', () => {
     const r = candidateSchema.safeParse({ ...validCandidate, phone: '12' });
-    expect(r.error?.issues[0].message).toBe('Escribe un teléfono válido');
+    expect(r.error?.issues[0].message).toBe('Escribe un teléfono válido. Si no es español, añade el prefijo (+39, +44…)');
   });
   it('rechaza puesto que no está en la lista', () => {
     expect(candidateSchema.safeParse({ ...validCandidate, roles: ['Astronauta'] }).success).toBe(false);

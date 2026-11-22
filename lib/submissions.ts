@@ -24,6 +24,15 @@ export async function uploadCv(cv: File): Promise<string> {
 
 export async function saveCandidate(input: CandidateInput, cv: File | null): Promise<void> {
   const cvPath = cv && cv.size > 0 ? await uploadCv(cv) : null;
+  try {
+    await insertCandidate(input, cvPath);
+  } catch (e) {
+    if (cvPath && !fake()) await getSupabase().storage.from("cvs").remove([cvPath]).catch(() => {});
+    throw e;
+  }
+}
+
+async function insertCandidate(input: CandidateInput, cvPath: string | null): Promise<void> {
   await insert("candidates", {
     name: input.name,
     email: input.email,

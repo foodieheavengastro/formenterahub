@@ -78,7 +78,7 @@ export async function submitCandidate(_prev: FormState, fd: FormData): Promise<F
   const raw = fd.get("cv");
   const cv = raw instanceof File && raw.size > 0 ? raw : null;
   const check = validateCvFile(cv);
-  return handle(
+  const state = await handle(
     fd,
     candidateSchema,
     "trabajo",
@@ -86,6 +86,8 @@ export async function submitCandidate(_prev: FormState, fd: FormData): Promise<F
     (c) => `${c.name} · ${c.roles.join(", ")} · ${c.phone} · ${c.email} · desde ${c.availableFrom}${cv ? " · con CV" : ""}`,
     check.ok ? {} : { cv: check.error },
   );
+  if (state.values && cv) state.values.hadCv = true;
+  return state;
 }
 
 export async function submitHiring(_prev: FormState, fd: FormData): Promise<FormState> {

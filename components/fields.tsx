@@ -112,11 +112,11 @@ export function CheckboxGroup(props: {
   );
 }
 
-export function ConsentCheckbox({ errors }: { errors: Errors }) {
+export function ConsentCheckbox({ values, errors }: { values: Values; errors: Errors }) {
   return (
     <div>
       <label className="flex items-start gap-3">
-        <input type="checkbox" name="consent" className="mt-1 h-5 w-5 accent-sea" />
+        <input type="checkbox" name="consent" defaultChecked={values?.consent === "on"} className="mt-1 h-5 w-5 accent-sea" />
         <span>
           He leído y acepto la{" "}
           <a href="/privacidad" target="_blank" className="underline">

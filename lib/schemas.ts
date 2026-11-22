@@ -22,7 +22,7 @@ const email = z.email("Escribe un email válido");
 const phone = z
   .string()
   .transform((v) => normalizePhone(v) ?? "")
-  .refine((v) => v !== "", "Escribe un teléfono válido");
+  .refine((v) => v !== "", "Escribe un teléfono válido. Si no es español, añade el prefijo (+39, +44…)");
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Elige una fecha");
 const consent = z.literal(true, "Tienes que aceptar la política de privacidad");
 const honeypot = z.string().optional();

@@ -26,7 +26,7 @@ export function CandidateForm() {
       <Honeypot />
       <TextField name="name" label="Nombre y apellidos" values={v} errors={e} />
       <TextField name="email" label="Email" type="email" values={v} errors={e} />
-      <TextField name="phone" label="Teléfono / WhatsApp" type="tel" values={v} errors={e} />
+      <TextField name="phone" label="Teléfono / WhatsApp" type="tel" hint="Si no es español, con prefijo: +39, +44…" values={v} errors={e} />
       <CheckboxGroup name="roles" legend="¿Qué puestos te interesan?" options={JOB_ROLES} values={v} errors={e} />
       <CheckboxGroup name="languages" legend="Idiomas que hablas" options={LANGUAGES} values={v} errors={e} />
       <TextField
@@ -76,9 +76,9 @@ export function CandidateForm() {
             if (!r.ok) ev.currentTarget.value = "";
           }}
         />
-        <ErrorText msg={cvError ?? e?.cv} />
+        <ErrorText msg={cvError ?? e?.cv ?? (v?.hadCv ? "Vuelve a adjuntar tu CV" : undefined)} />
       </div>
-      <ConsentCheckbox errors={e} />
+      <ConsentCheckbox values={v} errors={e} />
       <FormMessage message={state.message} />
       <SubmitButton pending={pending} />
     </form>
