@@ -15,7 +15,7 @@ export const posts = [
     ],
     caption: `Formentera, todo en un sitio. 🌊
 
-Trabajo, vivienda, eventos, planes, segunda mano… Hoy todo eso está repartido en decenas de grupos de Facebook, WhatsApp y Telegram. Lo vamos a juntar en una sola web, ordenada y útil. Todo el año, no solo en verano.
+Trabajo, vivienda, eventos, planes, segunda mano… Hoy todo eso está repartido en muchísimos grupos de Facebook, WhatsApp y Telegram. Lo vamos a juntar en una sola web, ordenada y útil. Todo el año, no solo en verano.
 
 👉 Apúntate ya en el enlace de la bio.
 
@@ -28,9 +28,9 @@ ${tags} #formenteralovers`,
       { type: "cover", theme: "sun", kicker: "Temporada 2027", title: "¿Buscas trabajo<br>en Formentera?", text: "Camarero/a, cocina, barra, recepción, limpieza, socorrista…" },
       {
         type: "steps", theme: "dark", kicker: "Así funciona", title: "Tres pasos",
-        items: [["Deja tu perfil", "2 minutos: puestos, idiomas, disponibilidad y CV"], ["Te avisamos", "Cuando un negocio busca alguien como tú"], ["Entrevista directa", "Hablas con el negocio, sin intermediarios raros"]],
+        items: [["Deja tu perfil", "2 minutos: puestos, idiomas, disponibilidad y CV"], ["Te avisamos", "Cuando un negocio busca alguien como tú"], ["Entrevista directa", "Hablas directamente con el negocio"]],
       },
-      { type: "cta", theme: "light", title: "Apúntate<br><em>gratis.</em>", text: "Los negocios empiezan a contratar en febrero. Llega antes que nadie." },
+      { type: "cta", theme: "light", title: "Apúntate<br><em>gratis.</em>", text: "Muchos negocios empiezan a contratar en febrero. Llega antes que nadie." },
     ],
     caption: `¿Quieres trabajar la temporada 2027 en Formentera? 🏝️
 
@@ -38,7 +38,7 @@ Deja tu perfil en 2 minutos (puestos, idiomas, cuándo puedes empezar y tu CV) y
 
 ✅ Gratis para candidatos
 ✅ Dinos si necesitas alojamiento
-✅ Los negocios empiezan a contratar en febrero
+✅ Muchos negocios empiezan a contratar en febrero
 
 👉 Enlace en la bio → "Busco trabajo"
 

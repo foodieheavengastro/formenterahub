@@ -53,7 +53,7 @@ body{width:1080px;height:1350px;background:${t.bg};color:${t.fg};font-family:'Pl
 .beams{position:absolute;inset:0;width:100%;height:100%}
 .top{position:absolute;top:72px;left:88px;right:88px;display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:18px;font-size:34px;letter-spacing:-1px}
-.brand img{width:64px;height:64px;border-radius:16px}
+.brand img{width:64px;height:64px;border-radius:16px;box-shadow:0 0 0 2px ${t === themes.dark ? 'rgba(247,243,234,.25)' : 'transparent'}}
 .brand b{font-weight:800;color:${t.accent}}
 .page{font-size:26px;font-weight:700;color:${t.muted}}
 main{position:absolute;left:88px;right:88px;top:230px;bottom:190px;display:flex;flex-direction:column;justify-content:center}
