@@ -18,7 +18,9 @@ async function insert(table: string, row: Record<string, unknown>): Promise<void
 export async function uploadCv(cv: File): Promise<string> {
   const path = `${crypto.randomUUID()}-${safeName(cv.name)}`;
   if (fake()) return path;
-  const { error } = await getSupabase().storage.from("cvs").upload(path, cv, { contentType: cvContentType(cv.name) });
+  const contentType = cvContentType(cv.name);
+  const body = new Blob([await cv.arrayBuffer()], { type: contentType });
+  const { error } = await getSupabase().storage.from("cvs").upload(path, body, { contentType });
   if (error) throw new Error(`cvs: ${error.message}`);
   return path;
 }

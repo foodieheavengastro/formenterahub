@@ -29,3 +29,13 @@ describe('saveCandidate', () => {
     expect(remove).toHaveBeenCalledWith([uploadedPath]);
   });
 });
+
+describe('uploadCv', () => {
+  it('sube el archivo con el tipo deducido de la extensión aunque el navegador mande uno genérico', async () => {
+    insert.mockResolvedValueOnce({ error: null } as never);
+    const cv = new File([new Uint8Array(10)], 'cv.docx', { type: 'application/octet-stream' });
+    await saveCandidate(input, cv);
+    const body = (upload.mock.calls[0] as unknown[])[1] as Blob;
+    expect(body.type).toBe('application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  });
+});
