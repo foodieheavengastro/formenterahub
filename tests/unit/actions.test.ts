@@ -1,0 +1,118 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+vi.mock('next/navigation', () => ({
+  redirect: (url: string) => { throw new Error(`REDIRECT:${url}`); },
+}));
+vi.mock('@/lib/submissions', () => ({
+  saveCandidate: vi.fn(async () => {}),
+  saveHiringRequest: vi.fn(async () => {}),
+  saveBusinessLead: vi.fn(async () => {}),
+}));
+vi.mock('@/lib/notify', () => ({ notifyFounder: vi.fn(async () => {}) }));
+
+import { submitCandidate, submitHiring, submitBusinessLead, type FormState } from '@/app/actions';
+import { saveCandidate, saveHiringRequest, saveBusinessLead } from '@/lib/submissions';
+import { notifyFounder } from '@/lib/notify';
+
+const idle: FormState = { status: 'idle' };
+
+function fd(entries: Record<string, string | string[] | File>): FormData {
+  const f = new FormData();
+  for (const [k, v] of Object.entries(entries)) {
+    if (Array.isArray(v)) v.forEach((x) => f.append(k, x));
+    else f.append(k, v);
+  }
+  return f;
+}
+const candidate = () => fd({
+  name: 'Ana López', email: 'ana@example.com', phone: '600111222', roles: ['Camarero/a', 'Barra'],
+  languages: ['Castellano'], experience: '2 temporadas', availableFrom: '2027-04-01', fullSeason: 'si',
+  housing: 'busco', consent: 'on', website: '',
+});
+const hiring = () => fd({
+  businessName: 'Chiringuito Sol', contactName: 'Pep', phone: '971000000', email: 'pep@example.com',
+  businessType: 'Chiringuito', rolesNeeded: ['Barra'], headcount: '2', startDate: '2027-05-01',
+  offersHousing: 'no', notes: '', consent: 'on', website: '',
+});
+const lead = () => fd({
+  businessName: 'Motos Sa Savina', contactName: 'Laura', phone: '+39 333 1234567', email: 'l@example.com',
+  businessType: 'Tienda', webOrInstagram: '', interests: ['Ficha destacada'], message: '', consent: 'on', website: '',
+});
+
+async function run(p: Promise<FormState>): Promise<FormState | string> {
+  try { return await p; } catch (e) {
+    const m = (e as Error).message;
+    if (m.startsWith('REDIRECT:')) return m.slice(9);
+    throw e;
+  }
+}
+
+beforeEach(() => vi.clearAllMocks());
+
+describe('submitCandidate', () => {
+  it('guarda y redirige a gracias', async () => {
+    expect(await run(submitCandidate(idle, candidate()))).toBe('/gracias?tipo=trabajo');
+    expect(saveCandidate).toHaveBeenCalledTimes(1);
+    const [input] = vi.mocked(saveCandidate).mock.calls[0];
+    expect(input.roles).toEqual(['Camarero/a', 'Barra']);
+    expect(input.fullSeason).toBe(true);
+    expect(input.phone).toBe('+34600111222');
+  });
+  it('honeypot relleno: no guarda pero redirige', async () => {
+    const f = candidate(); f.set('website', 'http://spam');
+    expect(await run(submitCandidate(idle, f))).toBe('/gracias?tipo=trabajo');
+    expect(saveCandidate).not.toHaveBeenCalled();
+  });
+  it('fallo de BD: mensaje de error y conserva valores', async () => {
+    vi.mocked(saveCandidate).mockRejectedValueOnce(new Error('db down'));
+    const r = await run(submitCandidate(idle, candidate())) as FormState;
+    expect(r.status).toBe('error');
+    expect(r.message).toBe('No se ha podido enviar, inténtalo de nuevo');
+    expect(r.values?.name).toBe('Ana López');
+    expect(r.values?.roles).toEqual(['Camarero/a', 'Barra']);
+  });
+  it('fallo del email: igualmente redirige', async () => {
+    vi.mocked(notifyFounder).mockRejectedValueOnce(new Error('resend down'));
+    expect(await run(submitCandidate(idle, candidate()))).toBe('/gracias?tipo=trabajo');
+    expect(saveCandidate).toHaveBeenCalledTimes(1);
+  });
+  it('CV de 5 MB: error en campo cv y no guarda', async () => {
+    const f = candidate();
+    f.set('cv', new File([new Uint8Array(5 * 1024 * 1024)], 'cv.pdf', { type: 'application/pdf' }));
+    const r = await run(submitCandidate(idle, f)) as FormState;
+    expect(r.errors?.cv).toBe('El CV no puede superar 4 MB');
+    expect(saveCandidate).not.toHaveBeenCalled();
+  });
+  it('sin consentimiento: error en consent', async () => {
+    const f = candidate(); f.delete('consent');
+    const r = await run(submitCandidate(idle, f)) as FormState;
+    expect(r.errors?.consent).toBe('Tienes que aceptar la política de privacidad');
+  });
+  it('mismo email dos veces: guarda ambas', async () => {
+    await run(submitCandidate(idle, candidate()));
+    await run(submitCandidate(idle, candidate()));
+    expect(saveCandidate).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('submitHiring', () => {
+  it('guarda y redirige', async () => {
+    expect(await run(submitHiring(idle, hiring()))).toBe('/gracias?tipo=personal');
+    expect(vi.mocked(saveHiringRequest).mock.calls[0][0].headcount).toBe(2);
+  });
+  it('fallo de BD: error', async () => {
+    vi.mocked(saveHiringRequest).mockRejectedValueOnce(new Error('x'));
+    expect((await run(submitHiring(idle, hiring())) as FormState).status).toBe('error');
+  });
+});
+
+describe('submitBusinessLead', () => {
+  it('guarda y redirige', async () => {
+    expect(await run(submitBusinessLead(idle, lead()))).toBe('/gracias?tipo=negocio');
+    expect(saveBusinessLead).toHaveBeenCalledTimes(1);
+  });
+  it('fallo de BD: error', async () => {
+    vi.mocked(saveBusinessLead).mockRejectedValueOnce(new Error('x'));
+    expect((await run(submitBusinessLead(idle, lead())) as FormState).status).toBe('error');
+  });
+});

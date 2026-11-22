@@ -73,13 +73,13 @@ export type CandidateInput = z.infer<typeof candidateSchema>;
 export type HiringInput = z.infer<typeof hiringSchema>;
 export type BusinessLeadInput = z.infer<typeof businessLeadSchema>;
 
-export const CV_MAX_BYTES = 5 * 1024 * 1024;
+export const CV_MAX_BYTES = 4 * 1024 * 1024;
 const CV_EXTENSIONS = ["pdf", "doc", "docx", "jpg", "jpeg", "png"];
 
 export function validateCvFile(file: File | null): { ok: true } | { ok: false; error: string } {
   if (!file || file.size === 0) return { ok: true };
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   if (!CV_EXTENSIONS.includes(ext)) return { ok: false, error: "Formato no permitido. Usa PDF, Word o imagen" };
-  if (file.size > CV_MAX_BYTES) return { ok: false, error: "El CV no puede superar 5 MB" };
+  if (file.size > CV_MAX_BYTES) return { ok: false, error: "El CV no puede superar 4 MB" };
   return { ok: true };
 }

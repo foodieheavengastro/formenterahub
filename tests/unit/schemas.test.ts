@@ -57,8 +57,8 @@ describe('validateCvFile', () => {
   it('sin CV es válido', () => expect(validateCvFile(null)).toEqual({ ok: true }));
   it('archivo vacío cuenta como sin CV', () => expect(validateCvFile(fakeFile('', 'application/octet-stream', 0))).toEqual({ ok: true }));
   it('PDF pequeño es válido', () => expect(validateCvFile(fakeFile('cv.pdf', 'application/pdf', 1000))).toEqual({ ok: true }));
-  it('rechaza más de 5 MB', () =>
-    expect(validateCvFile(fakeFile('cv.pdf', 'application/pdf', 6 * 1024 * 1024))).toEqual({ ok: false, error: 'El CV no puede superar 5 MB' }));
+  it('rechaza más de 4 MB', () =>
+    expect(validateCvFile(fakeFile('cv.pdf', 'application/pdf', 5 * 1024 * 1024))).toEqual({ ok: false, error: 'El CV no puede superar 4 MB' }));
   it('rechaza ejecutable', () =>
     expect(validateCvFile(fakeFile('cv.exe', 'application/x-msdownload', 1000))).toEqual({ ok: false, error: 'Formato no permitido. Usa PDF, Word o imagen' }));
 });
