@@ -51,6 +51,10 @@ alter table public.candidates enable row level security;
 alter table public.hiring_requests enable row level security;
 alter table public.business_leads enable row level security;
 
+-- Las tablas nuevas no se exponen solas a la API: solo el servidor (service_role) puede escribir y leer.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.candidates, public.hiring_requests, public.business_leads to service_role;
+
 -- Bucket privado para CVs
 insert into storage.buckets (id, name, public)
 values ('cvs', 'cvs', false)
