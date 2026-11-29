@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import type { ZodType } from "zod";
-import { businessLeadSchema, candidateSchema, hiringSchema, validateCvFile } from "@/lib/schemas";
+import { businessLeadSchema, candidateSchema, hiringSchema, validateCvFile, type CandidateInput } from "@/lib/schemas";
 import { saveBusinessLead, saveCandidate, saveHiringRequest } from "@/lib/submissions";
 import { notifyFounder, type SubmissionKind } from "@/lib/notify";
 
@@ -74,6 +74,15 @@ async function handle<T extends { website?: string }>(
   redirect(`/gracias?tipo=${kind}`);
 }
 
+const HOUSING_LABELS: Record<CandidateInput["housing"], string> = {
+  tengo: "Ya tiene alojamiento",
+  no_tengo: "No tiene, pero no lo necesita",
+  busco: "Busca alojamiento",
+};
+const yesNo = (v: boolean) => (v ? "Sí" : "No");
+/** Una línea por campo para el email de aviso; los vacíos se muestran como «—». */
+const lines = (rows: [string, string][]) => rows.map(([k, v]) => `${k}: ${v.trim() || "—"}`).join("\n");
+
 export async function submitCandidate(_prev: FormState, fd: FormData): Promise<FormState> {
   const raw = fd.get("cv");
   const cv = raw instanceof File && raw.size > 0 ? raw : null;
@@ -83,7 +92,19 @@ export async function submitCandidate(_prev: FormState, fd: FormData): Promise<F
     candidateSchema,
     "trabajo",
     (input) => saveCandidate(input, cv),
-    (c) => `${c.name} · ${c.roles.join(", ")} · ${c.phone} · ${c.email} · desde ${c.availableFrom}${cv ? " · con CV" : ""}`,
+    (c) =>
+      lines([
+        ["Nombre", c.name],
+        ["Teléfono", c.phone],
+        ["Email", c.email],
+        ["Puestos", c.roles.join(", ")],
+        ["Idiomas", c.languages.join(", ")],
+        ["Disponible desde", c.availableFrom],
+        ["Temporada completa", yesNo(c.fullSeason)],
+        ["Alojamiento", HOUSING_LABELS[c.housing]],
+        ["CV", cv ? "Sí (en Supabase › cvs)" : "No"],
+        ["Experiencia", c.experience],
+      ]),
     check.ok ? {} : { cv: check.error },
   );
   if (state.values && cv) state.values.hadCv = true;
@@ -92,12 +113,30 @@ export async function submitCandidate(_prev: FormState, fd: FormData): Promise<F
 
 export async function submitHiring(_prev: FormState, fd: FormData): Promise<FormState> {
   return handle(fd, hiringSchema, "personal", saveHiringRequest, (h) =>
-    `${h.businessName} (${h.businessType}) busca ${h.headcount} · ${h.rolesNeeded.join(", ")} · ${h.contactName} ${h.phone} · desde ${h.startDate}`,
+    lines([
+      ["Negocio", `${h.businessName} (${h.businessType})`],
+      ["Contacto", h.contactName],
+      ["Teléfono", h.phone],
+      ["Email", h.email],
+      ["Puestos", h.rolesNeeded.join(", ")],
+      ["Personas", String(h.headcount)],
+      ["Desde", h.startDate],
+      ["Ofrece alojamiento", yesNo(h.offersHousing)],
+      ["Notas", h.notes],
+    ]),
   );
 }
 
 export async function submitBusinessLead(_prev: FormState, fd: FormData): Promise<FormState> {
   return handle(fd, businessLeadSchema, "negocio", saveBusinessLead, (b) =>
-    `${b.businessName} (${b.businessType}) · ${b.interests.join(", ")} · ${b.contactName} ${b.phone} ${b.email}`,
+    lines([
+      ["Negocio", `${b.businessName} (${b.businessType})`],
+      ["Contacto", b.contactName],
+      ["Teléfono", b.phone],
+      ["Email", b.email],
+      ["Web / Instagram", b.webOrInstagram],
+      ["Le interesa", b.interests.join(", ")],
+      ["Mensaje", b.message],
+    ]),
   );
 }
