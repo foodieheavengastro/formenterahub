@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-8">
-      <h2 className="text-lg font-bold text-sea-dark">{title}</h2>
+      <h2 className="text-[24px] leading-tight">{title}</h2>
       <div className="mt-2 space-y-2">{children}</div>
     </section>
   );
@@ -22,7 +22,7 @@ export default function Privacidad() {
   return (
     <>
       <main className="mx-auto w-full max-w-xl px-4 pt-12 leading-relaxed">
-        <h1 className="text-3xl font-bold text-sea-dark">Política de privacidad</h1>
+        <h1 className="text-[clamp(32px,4.4vw,48px)] leading-[1.08]">Política de privacidad</h1>
         <p className="mt-2 text-sm text-ink/60">Última actualización: noviembre de 2026</p>
 
         <Section title="Responsable">
@@ -69,6 +69,15 @@ export default function Privacidad() {
 
         <Section title="Cuánto tiempo los guardamos">
           <p>Hasta que nos pidas borrarlos o, como máximo, 2 años desde que te apuntaste.</p>
+        </Section>
+
+        <Section title="Lo que se guarda solo en tu dispositivo">
+          <p>
+            Los sitios que guardas con el corazón («Mi lista») y los datos que escribes en «Tu candidatura» se guardan
+            únicamente en el almacenamiento local de tu navegador. No nos llegan ni los vemos. Puedes borrarlos limpiando
+            los datos del sitio en tu navegador. No usamos cookies de seguimiento. El tiempo lo consultamos desde nuestro
+            servidor, así que tu navegador no se conecta a servicios meteorológicos.
+          </p>
         </Section>
 
         <Section title="Tus derechos">

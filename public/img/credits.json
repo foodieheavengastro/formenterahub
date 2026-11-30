@@ -1,0 +1,654 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f147948326.webp",
+   "files": [
+    "photo-f147948326-500.webp",
+    "photo-f147948326-960.webp",
+    "photo-f147948326.webp"
+   ],
+   "id": "f147948326",
+   "alt": "Fahrrad am Strand von Platja de ses Illetes, Formentera",
+   "by": "Ana Ulin",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Fahrrad_am_Strand_von_Platja_de_ses_Illetes,_Formentera.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f85384400.webp",
+   "files": [
+    "photo-f85384400-500.webp",
+    "photo-f85384400-960.webp",
+    "photo-f85384400.webp"
+   ],
+   "id": "f85384400",
+   "alt": "SES ILLETES-MAJORKA, AB-030",
+   "by": "Antekbojar",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:SES_ILLETES-MAJORKA,_AB-030.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f82647907-960.webp",
+   "files": [
+    "photo-f82647907-500.webp",
+    "photo-f82647907-960.webp"
+   ],
+   "id": "f82647907",
+   "alt": "A",
+   "by": "Diego Astrada",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cala_Saona,_Formentera_(79840691).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f49126616.webp",
+   "files": [
+    "photo-f49126616-500.webp",
+    "photo-f49126616-960.webp",
+    "photo-f49126616.webp"
+   ],
+   "id": "f49126616",
+   "alt": "Playa de Cala Saona, invierno",
+   "by": "Formesar",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Playa_de_Cala_Saona,_invierno.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f82647903.webp",
+   "files": [
+    "photo-f82647903-500.webp",
+    "photo-f82647903-960.webp",
+    "photo-f82647903.webp"
+   ],
+   "id": "f82647903",
+   "alt": "A",
+   "by": "Diego Astrada",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Boardwalk_on_Formentera_(79840683).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f132543500.webp",
+   "files": [
+    "photo-f132543500-500.webp",
+    "photo-f132543500-960.webp",
+    "photo-f132543500.webp"
+   ],
+   "id": "f132543500",
+   "alt": "Formentera's beach",
+   "by": "Mithrandir2010",
+   "licence": "Public domain",
+   "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Formentera%27s_beach.JPG",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f28687223.webp",
+   "files": [
+    "photo-f28687223-500.webp",
+    "photo-f28687223-960.webp",
+    "photo-f28687223.webp"
+   ],
+   "id": "f28687223",
+   "alt": "Es Pujols - Formentera 2013-09-29 11-44",
+   "by": "User:Ireireire",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Es_Pujols_-_Formentera_2013-09-29_11-44.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f40108448.webp",
+   "files": [
+    "photo-f40108448-500.webp",
+    "photo-f40108448-960.webp",
+    "photo-f40108448.webp"
+   ],
+   "id": "f40108448",
+   "alt": "Platja d'es Pujols",
+   "by": "Rgcardona",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Platja_d%27es_Pujols.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f94315651.webp",
+   "files": [
+    "photo-f94315651-500.webp",
+    "photo-f94315651-960.webp",
+    "photo-f94315651.webp"
+   ],
+   "id": "f94315651",
+   "alt": "Exterior Far de la Mola 2020",
+   "by": "Montserrat Boix",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Exterior_Far_de_la_Mola_2020.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f94317367-500.webp",
+   "files": [
+    "photo-f94317367-500.webp"
+   ],
+   "id": "f94317367",
+   "alt": "Naturaleza de Formentera",
+   "by": "Montserrat Boix",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Naturaleza_de_Formentera.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f104761038.webp",
+   "files": [
+    "photo-f104761038-500.webp",
+    "photo-f104761038-960.webp",
+    "photo-f104761038.webp"
+   ],
+   "id": "f104761038",
+   "alt": "Cap de Barbaria, Formentera 06",
+   "by": "Beni Marull",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cap_de_Barbaria,_Formentera_06.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f77438263.webp",
+   "files": [
+    "photo-f77438263-500.webp",
+    "photo-f77438263-960.webp",
+    "photo-f77438263.webp"
+   ],
+   "id": "f77438263",
+   "alt": "Faro di Cap de Barbaria",
+   "by": "Ciprianim",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Faro_di_Cap_de_Barbaria.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f40464987-960.webp",
+   "files": [
+    "photo-f40464987-500.webp",
+    "photo-f40464987-960.webp"
+   ],
+   "id": "f40464987",
+   "alt": "Playa d´Es Copinar (Zona de Migjorn) (2)",
+   "by": "MsLids",
+   "licence": "CC BY-SA 3.0 es",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/es/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Playa_d%C2%B4Es_Copinar_(Zona_de_Migjorn)_(2).JPG",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f48607068.webp",
+   "files": [
+    "photo-f48607068-500.webp",
+    "photo-f48607068-960.webp",
+    "photo-f48607068.webp"
+   ],
+   "id": "f48607068",
+   "alt": "Cap de Barbaria des de Migjorn",
+   "by": "Joan Ribas Ferrer",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cap_de_Barbaria_des_de_Migjorn.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f112908808-960.webp",
+   "files": [
+    "photo-f112908808-500.webp",
+    "photo-f112908808-960.webp"
+   ],
+   "id": "f112908808",
+   "alt": "We Built Our Forts (35345157391)",
+   "by": "Los Paseos from Earth",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:We_Built_Our_Forts_(35345157391).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f7315970.webp",
+   "files": [
+    "photo-f7315970-500.webp",
+    "photo-f7315970-960.webp",
+    "photo-f7315970.webp"
+   ],
+   "id": "f7315970",
+   "alt": "Formentera cliffs",
+   "by": "Coniferous at English Wikipedia",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Formentera_cliffs.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f112679220-960.webp",
+   "files": [
+    "photo-f112679220-500.webp",
+    "photo-f112679220-960.webp"
+   ],
+   "id": "f112679220",
+   "alt": "Es Caló de Sant Agustí, Formentera, im Oktober 2021",
+   "by": "Einhornzüchter",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Es_Cal%C3%B3_de_Sant_Agust%C3%AD,_Formentera,_im_Oktober_2021.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f120892238.webp",
+   "files": [
+    "photo-f120892238-500.webp",
+    "photo-f120892238-960.webp",
+    "photo-f120892238.webp"
+   ],
+   "id": "f120892238",
+   "alt": "SesSalines12LB",
+   "by": "Lesbardd",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:SesSalines12LB.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f40108628.webp",
+   "files": [
+    "photo-f40108628-500.webp",
+    "photo-f40108628-960.webp",
+    "photo-f40108628.webp"
+   ],
+   "id": "f40108628",
+   "alt": "Ses Salines de Formentera",
+   "by": "Rgcardona",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ses_Salines_de_Formentera.JPG",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f132097064.webp",
+   "files": [
+    "photo-f132097064-500.webp",
+    "photo-f132097064-960.webp",
+    "photo-f132097064.webp"
+   ],
+   "id": "f132097064",
+   "alt": "Parc natural des Ses Salines",
+   "by": "Franci",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Parc_natural_des_Ses_Salines.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f91063914.webp",
+   "files": [
+    "photo-f91063914-500.webp",
+    "photo-f91063914-960.webp",
+    "photo-f91063914.webp"
+   ],
+   "id": "f91063914",
+   "alt": "San Javier, església de sant Francesc Xavier per darrere",
+   "by": "Joanbanjo",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:San_Javier,_esgl%C3%A9sia_de_sant_Francesc_Xavier_per_darrere.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f147948375.webp",
+   "files": [
+    "photo-f147948375-500.webp",
+    "photo-f147948375-960.webp",
+    "photo-f147948375.webp"
+   ],
+   "id": "f147948375",
+   "alt": "Boot im Hafen von La Savina, Formentera",
+   "by": "Ana Ulin",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Boot_im_Hafen_von_La_Savina,_Formentera.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f4855679.webp",
+   "files": [
+    "photo-f4855679-500.webp",
+    "photo-f4855679-960.webp",
+    "photo-f4855679.webp"
+   ],
+   "id": "f4855679",
+   "alt": "Formentera mj2",
+   "by": "Shyha at Polish Wikipedia",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Formentera_mj2.JPG",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f124923756.webp",
+   "files": [
+    "photo-f124923756-500.webp",
+    "photo-f124923756-960.webp",
+    "photo-f124923756.webp"
+   ],
+   "id": "f124923756",
+   "alt": "Formentera - 52472630444",
+   "by": "Werner Wilmes",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Formentera_-_52472630444.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f104758458-960.webp",
+   "files": [
+    "photo-f104758458-500.webp",
+    "photo-f104758458-960.webp"
+   ],
+   "id": "f104758458",
+   "alt": "Dunas de Espalmador, Formentera",
+   "by": "Beni Marull",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Dunas_de_Espalmador,_Formentera.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f7315991.webp",
+   "files": [
+    "photo-f7315991-500.webp",
+    "photo-f7315991-960.webp",
+    "photo-f7315991.webp"
+   ],
+   "id": "f7315991",
+   "alt": "S'espalmador",
+   "by": "Coniferous at English Wikipedia",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:S%27espalmador.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f11324730.webp",
+   "files": [
+    "photo-f11324730-500.webp",
+    "photo-f11324730-960.webp",
+    "photo-f11324730.webp"
+   ],
+   "id": "f11324730",
+   "alt": "Platja de Llevant2373",
+   "by": "Zavijavah",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Platja_de_Llevant2373.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f11324753.webp",
+   "files": [
+    "photo-f11324753-500.webp",
+    "photo-f11324753-960.webp",
+    "photo-f11324753.webp"
+   ],
+   "id": "f11324753",
+   "alt": "Trocador e Platja de LLevant2384",
+   "by": "Zavijavah",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Trocador_e_Platja_de_LLevant2384.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f27957969.webp",
+   "files": [
+    "photo-f27957969-500.webp",
+    "photo-f27957969-960.webp",
+    "photo-f27957969.webp"
+   ],
+   "id": "f27957969",
+   "alt": "Torre de sa Punta Prima",
+   "by": "JanManu",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Torre_de_sa_Punta_Prima.JPG",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f32986854.webp",
+   "files": [
+    "photo-f32986854-500.webp",
+    "photo-f32986854-960.webp",
+    "photo-f32986854.webp"
+   ],
+   "id": "f32986854",
+   "alt": "Ses Platgetes 9",
+   "by": "Vriullop",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ses_Platgetes_9.JPG",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f3265429.webp",
+   "files": [
+    "photo-f3265429-500.webp",
+    "photo-f3265429-960.webp",
+    "photo-f3265429.webp"
+   ],
+   "id": "f3265429",
+   "alt": "EsCalo",
+   "by": "Piratazh at German Wikipedia",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:EsCalo.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f3111183-960.webp",
+   "files": [
+    "photo-f3111183-500.webp",
+    "photo-f3111183-960.webp"
+   ],
+   "id": "f3111183",
+   "alt": "The fishing port of Es Calo, Formentera (160740590)",
+   "by": "Ben Coombs from Chiswick, United Kingdom",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:The_fishing_port_of_Es_Calo,_Formentera_(160740590).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f94315652.webp",
+   "files": [
+    "photo-f94315652-500.webp",
+    "photo-f94315652-960.webp",
+    "photo-f94315652.webp"
+   ],
+   "id": "f94315652",
+   "alt": "Far de la Mola 2020",
+   "by": "Montserrat Boix",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Far_de_la_Mola_2020.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f22284400-960.webp",
+   "files": [
+    "photo-f22284400-500.webp",
+    "photo-f22284400-960.webp"
+   ],
+   "id": "f22284400",
+   "alt": "Torre de la Gavina",
+   "by": "Jordi Daniel Riera Ferrer",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Torre_de_la_Gavina.JPG",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f3111175-960.webp",
+   "files": [
+    "photo-f3111175-500.webp",
+    "photo-f3111175-960.webp"
+   ],
+   "id": "f3111175",
+   "alt": "Hippy market at Pilar de la Mola, Formentera",
+   "by": "Samu from Alpedrete, Spain",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Hippy_market_at_Pilar_de_la_Mola,_Formentera.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f116997599.webp",
+   "files": [
+    "photo-f116997599-500.webp",
+    "photo-f116997599-960.webp",
+    "photo-f116997599.webp"
+   ],
+   "id": "f116997599",
+   "alt": "Església del Pilar",
+   "by": "Joan Gené",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Esgl%C3%A9sia_del_Pilar.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f4746290-960.webp",
+   "files": [
+    "photo-f4746290-500.webp",
+    "photo-f4746290-960.webp"
+   ],
+   "id": "f4746290",
+   "alt": "Windmill at Formentera P1020090 (545824148)",
+   "by": "Samu from Alpedrete, Spain",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Windmill_at_Formentera_P1020090_(545824148).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f2444770.webp",
+   "files": [
+    "photo-f2444770-500.webp",
+    "photo-f2444770-960.webp",
+    "photo-f2444770.webp"
+   ],
+   "id": "f2444770",
+   "alt": "Dunes de Migjorn",
+   "by": "Eduard Maluquer",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Dunes_de_Migjorn.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f49126620.webp",
+   "files": [
+    "photo-f49126620-500.webp",
+    "photo-f49126620-960.webp",
+    "photo-f49126620.webp"
+   ],
+   "id": "f49126620",
+   "alt": "Estany Pudent Formentera",
+   "by": "Formesar",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Estany_Pudent_Formentera.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f104759967.webp",
+   "files": [
+    "photo-f104759967-500.webp",
+    "photo-f104759967-960.webp",
+    "photo-f104759967.webp"
+   ],
+   "id": "f104759967",
+   "alt": "Casa de sa Maquina, salinas de Formentera",
+   "by": "Beni Marull",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Casa_de_sa_Maquina,_salinas_de_Formentera.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f12200805.webp",
+   "files": [
+    "photo-f12200805-500.webp",
+    "photo-f12200805-960.webp",
+    "photo-f12200805.webp"
+   ],
+   "id": "f12200805",
+   "alt": "Plato de paella - diluvi",
+   "by": "diluvi.com Anna i Adria",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Plato_de_paella_-_diluvi.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f19949987.webp",
+   "files": [
+    "photo-f19949987-500.webp",
+    "photo-f19949987-960.webp",
+    "photo-f19949987.webp"
+   ],
+   "id": "f19949987",
+   "alt": "Formentera illetes 2",
+   "by": "Kelly.ibiza",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Formentera_illetes_2.JPG",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f19949988.webp",
+   "files": [
+    "photo-f19949988-500.webp",
+    "photo-f19949988-960.webp",
+    "photo-f19949988.webp"
+   ],
+   "id": "f19949988",
+   "alt": "Formentera este",
+   "by": "Kelly.ibiza",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Formentera_este.JPG",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f3111180.webp",
+   "files": [
+    "photo-f3111180-500.webp",
+    "photo-f3111180-960.webp",
+    "photo-f3111180.webp"
+   ],
+   "id": "f3111180",
+   "alt": "Es Calo at night, Formentera (160745059)",
+   "by": "Ben Coombs from Chiswick, United Kingdom",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Es_Calo_at_night,_Formentera_(160745059).jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}

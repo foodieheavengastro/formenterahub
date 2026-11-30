@@ -66,6 +66,25 @@ test('tengo un negocio válido llega a gracias', async ({ page }) => {
   await expect(page).toHaveURL(/\/gracias\?tipo=negocio/);
 });
 
+test('publicar mi evento: desde la Agenda llega al formulario y termina en gracias', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Publicar mi evento' }).click();
+  await expect(page).toHaveURL(/\/negocio\/evento$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Publicar mi evento');
+  await page.getByLabel('Nombre del evento').fill('Concierto de Nadal');
+  await page.getByLabel('Fecha').fill('2026-12-19');
+  await page.getByLabel('Hora de inicio (opcional)').fill('20:30');
+  await page.getByLabel('Lugar').fill('Plaza de Sant Francesc');
+  await page.getByLabel('¿De qué va?').fill('Concierto gratuito de villancicos con el coro del pueblo.');
+  await page.getByLabel('Persona de contacto').fill('Marga');
+  await page.getByLabel('Teléfono / WhatsApp').fill('600222333');
+  await page.getByLabel('Email').fill('marga@example.com');
+  await page.getByLabel(/política de privacidad/).check();
+  await page.getByRole('button', { name: 'Enviar' }).click();
+  await expect(page).toHaveURL(/\/gracias\?tipo=evento/);
+  await expect(page.getByText('Revisaremos tu evento a mano')).toBeVisible();
+});
+
 test('campo trampa no visible', async ({ page }) => {
   await page.goto('/trabajo');
   await expect(page.locator('input[name="website"]')).toBeHidden();

@@ -1,22 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { DM_Sans, Syne } from "next/font/google";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], weight: ["400", "500", "700", "800"] });
+// Tipografía A «Arquitectura»: Syne (titulares) + DM Sans (texto).
+const display = Syne({ variable: "--font-syne", subsets: ["latin"], weight: ["600", "700", "800"] });
+const text = DM_Sans({ variable: "--font-dm", subsets: ["latin"], weight: ["400", "500", "600", "700"], style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://formenterahub.vercel.app"),
-  title: { default: "FormenteraHub · Todo lo útil de Formentera", template: "%s · FormenteraHub" },
+  title: { default: "FormenteraHub · Guía útil de Formentera", template: "%s · FormenteraHub" },
   description:
-    "Trabajo, vivienda, eventos, planes y más en Formentera. Todo el año. Apúntate ya.",
+    "La playa de hoy según el viento, dónde comer, farmacias y taxis, y trabajo para la temporada en Formentera. Todo el año.",
 };
 
-export const viewport: Viewport = { themeColor: "#0a3442" };
+export const viewport: Viewport = { themeColor: "#faf8f5" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${jakarta.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-sand text-ink">{children}</body>
+    <html lang="es" className={`${text.variable} ${display.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
 }

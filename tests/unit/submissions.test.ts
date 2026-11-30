@@ -10,8 +10,8 @@ vi.mock('@/lib/supabase', () => ({
   }),
 }));
 
-import { saveCandidate } from '@/lib/submissions';
-import { candidateSchema } from '@/lib/schemas';
+import { saveCandidate, saveEventSubmission } from '@/lib/submissions';
+import { candidateSchema, eventSubmissionSchema } from '@/lib/schemas';
 
 const input = candidateSchema.parse({
   name: 'Ana López', email: 'ana@example.com', phone: '600111222', roles: ['Barra'], languages: ['Castellano'],
@@ -37,5 +37,21 @@ describe('uploadCv', () => {
     await saveCandidate(input, cv);
     const body = (upload.mock.calls[0] as unknown[])[1] as Blob;
     expect(body.type).toBe('application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  });
+});
+
+describe('saveEventSubmission', () => {
+  it('guarda en event_submissions sin marcar estado: la tabla lo pone como pendiente', async () => {
+    insert.mockResolvedValueOnce({ error: null } as never);
+    const ev = eventSubmissionSchema.parse({
+      eventName: 'Mercadillo solidario', eventDate: '2026-12-20', startTime: '', place: 'Sant Ferran',
+      description: 'Ropa y juguetes de segunda mano a beneficio de Cáritas.', contactName: 'Toni',
+      phone: '600333444', email: 't@example.com', consent: true,
+    });
+    await saveEventSubmission(ev);
+    const row = (insert.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
+    expect(row.event_name).toBe('Mercadillo solidario');
+    expect(row.start_time).toBeNull();
+    expect(row).not.toHaveProperty('status');
   });
 });

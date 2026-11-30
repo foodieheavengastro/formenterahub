@@ -6,7 +6,7 @@ type Values = Record<string, unknown> | undefined;
 type Errors = Record<string, string> | undefined;
 
 const inputCls =
-  "mt-1 block w-full rounded-xl border border-ink/20 bg-white px-3 py-3 text-base focus:border-sea focus:outline-none";
+  "field mt-1 block py-3 text-base";
 
 export function ErrorText({ msg }: { msg?: string }) {
   return msg ? <p className="mt-1 text-sm font-medium text-red-700">{msg}</p> : null;
@@ -93,7 +93,7 @@ export function CheckboxGroup(props: {
             <label
               key={o}
               htmlFor={id}
-              className="flex items-center gap-2 rounded-full border border-ink/20 bg-white px-3 py-2 has-[:checked]:border-sea has-[:checked]:bg-sea/10"
+              className="flex items-center gap-2 rounded-full border border-line bg-white px-3 py-2 has-[:checked]:border-sea has-[:checked]:bg-sea/10"
             >
               <input
                 id={id}
@@ -144,20 +144,27 @@ export function Honeypot() {
 
 export function FormShell(props: { title: string; intro: ReactNode; children: ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-xl px-4 pt-10 pb-6">
-      <Link href="/" aria-label="Volver al inicio">
-        <Logo size={36} />
-      </Link>
-      <h1 className="mt-4 text-3xl font-bold text-sea-dark">{props.title}</h1>
-      <p className="mt-2 text-ink/70">{props.intro}</p>
-      {props.children}
+    <main className="mx-auto w-full max-w-2xl px-4 pt-8 pb-10">
+      <div className="flex items-center justify-between">
+        <Link href="/" aria-label="Volver al inicio">
+          <Logo />
+        </Link>
+        <Link href="/" className="text-sm font-medium text-ink/60 hover:text-sea">
+          ← Volver
+        </Link>
+      </div>
+      <div className="card mt-8 p-6 md:p-10">
+        <h1 className="text-[clamp(32px,4.4vw,48px)] leading-[1.08]">{props.title}</h1>
+        <p className="mt-3 text-lg text-muted">{props.intro}</p>
+        {props.children}
+      </div>
     </main>
   );
 }
 
 export function FormMessage({ message }: { message?: string }) {
   return message ? (
-    <p role="alert" className="rounded-xl bg-red-50 p-3 font-medium text-red-800">
+    <p role="alert" className="border-l-2 border-alert bg-red-50 p-3 font-medium text-alert">
       {message}
     </p>
   ) : null;
@@ -168,7 +175,7 @@ export function SubmitButton({ pending }: { pending: boolean }) {
     <button
       type="submit"
       disabled={pending}
-      className="w-full rounded-full bg-sea px-6 py-4 text-lg font-semibold text-white disabled:opacity-60"
+      className="btn btn-primary w-full disabled:opacity-60"
     >
       {pending ? "Enviando…" : "Enviar"}
     </button>

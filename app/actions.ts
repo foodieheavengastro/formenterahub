@@ -2,8 +2,15 @@
 
 import { redirect } from "next/navigation";
 import type { ZodType } from "zod";
-import { businessLeadSchema, candidateSchema, hiringSchema, validateCvFile, type CandidateInput } from "@/lib/schemas";
-import { saveBusinessLead, saveCandidate, saveHiringRequest } from "@/lib/submissions";
+import {
+  businessLeadSchema,
+  candidateSchema,
+  eventSubmissionSchema,
+  hiringSchema,
+  validateCvFile,
+  type CandidateInput,
+} from "@/lib/schemas";
+import { saveBusinessLead, saveCandidate, saveEventSubmission, saveHiringRequest } from "@/lib/submissions";
 import { notifyFounder, type SubmissionKind } from "@/lib/notify";
 
 export type FormState = {
@@ -137,6 +144,22 @@ export async function submitBusinessLead(_prev: FormState, fd: FormData): Promis
       ["Web / Instagram", b.webOrInstagram],
       ["Le interesa", b.interests.join(", ")],
       ["Mensaje", b.message],
+    ]),
+  );
+}
+
+export async function submitEvent(_prev: FormState, fd: FormData): Promise<FormState> {
+  return handle(fd, eventSubmissionSchema, "evento", saveEventSubmission, (ev) =>
+    lines([
+      ["Evento", ev.eventName],
+      ["Fecha", ev.startTime ? `${ev.eventDate} a las ${ev.startTime}` : ev.eventDate],
+      ["Lugar", ev.place],
+      ["Descripción", ev.description],
+      ["Enlace", ev.link],
+      ["Contacto", ev.contactName],
+      ["Teléfono", ev.phone],
+      ["Email", ev.email],
+      ["Estado", "Pendiente de revisar (Supabase › event_submissions)"],
     ]),
   );
 }

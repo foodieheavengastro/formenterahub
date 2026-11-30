@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Las fotos ya vienen recortadas y en webp desde public/img.
+  images: { unoptimized: true },
   turbopack: {
     rules: {
       "*.css": {

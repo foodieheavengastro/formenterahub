@@ -7,11 +7,12 @@ vi.mock('@/lib/submissions', () => ({
   saveCandidate: vi.fn(async () => {}),
   saveHiringRequest: vi.fn(async () => {}),
   saveBusinessLead: vi.fn(async () => {}),
+  saveEventSubmission: vi.fn(async () => {}),
 }));
 vi.mock('@/lib/notify', () => ({ notifyFounder: vi.fn(async () => {}) }));
 
-import { submitCandidate, submitHiring, submitBusinessLead, type FormState } from '@/app/actions';
-import { saveCandidate, saveHiringRequest, saveBusinessLead } from '@/lib/submissions';
+import { submitCandidate, submitHiring, submitBusinessLead, submitEvent, type FormState } from '@/app/actions';
+import { saveCandidate, saveHiringRequest, saveBusinessLead, saveEventSubmission } from '@/lib/submissions';
 import { notifyFounder } from '@/lib/notify';
 
 const idle: FormState = { status: 'idle' };
@@ -37,6 +38,12 @@ const hiring = () => fd({
 const lead = () => fd({
   businessName: 'Motos Sa Savina', contactName: 'Laura', phone: '+39 333 1234567', email: 'l@example.com',
   businessType: 'Tienda', webOrInstagram: '', interests: ['Ficha destacada'], message: '', consent: 'on', website: '',
+});
+
+const event = () => fd({
+  eventName: 'Concierto de Nadal', eventDate: '2026-12-19', startTime: '20:30', place: 'Plaza de Sant Francesc',
+  description: 'Concierto gratuito de villancicos con el coro del pueblo.', link: '', contactName: 'Marga',
+  phone: '600222333', email: 'marga@example.com', consent: 'on', website: '',
 });
 
 async function run(p: Promise<FormState>): Promise<FormState | string> {
@@ -128,5 +135,48 @@ describe('conservar estado tras error', () => {
     f.set('cv', new File([new Uint8Array(10)], 'cv.pdf', { type: 'application/pdf' }));
     const r = await run(submitCandidate(idle, f)) as FormState;
     expect(r.values?.hadCv).toBe(true);
+  });
+});
+
+describe('submitEvent', () => {
+  it('guarda el evento para revisarlo y redirige a gracias', async () => {
+    expect(await run(submitEvent(idle, event()))).toBe('/gracias?tipo=evento');
+    expect(saveEventSubmission).toHaveBeenCalledTimes(1);
+    const [input] = vi.mocked(saveEventSubmission).mock.calls[0];
+    expect(input.eventName).toBe('Concierto de Nadal');
+    expect(input.startTime).toBe('20:30');
+    expect(input.phone).toBe('+34600222333');
+  });
+  it('avisa por email de que hay un evento pendiente', async () => {
+    await run(submitEvent(idle, event()));
+    expect(notifyFounder).toHaveBeenCalledWith('evento', expect.stringContaining('Pendiente de revisar'));
+  });
+  it('la hora es opcional', async () => {
+    const f = event(); f.set('startTime', '');
+    expect(await run(submitEvent(idle, f))).toBe('/gracias?tipo=evento');
+    expect(vi.mocked(saveEventSubmission).mock.calls[0][0].startTime).toBe('');
+  });
+  it('sin fecha ni lugar: errores en esos campos y no guarda', async () => {
+    const f = event(); f.set('eventDate', ''); f.set('place', '');
+    const r = await run(submitEvent(idle, f)) as FormState;
+    expect(r.errors?.eventDate).toBe('Elige una fecha');
+    expect(r.errors?.place).toBe('Escribe el lugar');
+    expect(saveEventSubmission).not.toHaveBeenCalled();
+  });
+  it('hora mal escrita: error en la hora', async () => {
+    const f = event(); f.set('startTime', '25:00');
+    const r = await run(submitEvent(idle, f)) as FormState;
+    expect(r.errors?.startTime).toBe('Escribe la hora como 18:30');
+  });
+  it('honeypot relleno: no guarda pero redirige', async () => {
+    const f = event(); f.set('website', 'http://spam');
+    expect(await run(submitEvent(idle, f))).toBe('/gracias?tipo=evento');
+    expect(saveEventSubmission).not.toHaveBeenCalled();
+  });
+  it('fallo de BD: error y conserva lo escrito', async () => {
+    vi.mocked(saveEventSubmission).mockRejectedValueOnce(new Error('x'));
+    const r = await run(submitEvent(idle, event())) as FormState;
+    expect(r.status).toBe('error');
+    expect(r.values?.eventName).toBe('Concierto de Nadal');
   });
 });

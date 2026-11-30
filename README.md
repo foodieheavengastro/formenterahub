@@ -9,7 +9,8 @@ Web: https://formenterahub.vercel.app (fase 0: página "Próximamente").
    - `candidates`: personas que buscan trabajo.
    - `hiring_requests`: negocios que buscan personal.
    - `business_leads`: negocios que quieren más clientes o publicidad.
-3. La columna `status` empieza en `nuevo`; cámbiala (p. ej. `contactado`) para llevar el seguimiento.
+   - `event_submissions`: eventos enviados desde «Publicar mi evento» (`/negocio/evento`). Entran como `pendiente`; cámbialo a `aprobado` o `rechazado` al revisarlo. Los aprobados se añaden a mano a `lib/island/events.ts` para que salgan en la Agenda.
+3. La columna `status` empieza en `nuevo` (en eventos, `pendiente`); cámbiala (p. ej. `contactado`) para llevar el seguimiento.
 
 Además, cada solicitud nueva te llega por email (variable `FOUNDER_EMAIL`).
 

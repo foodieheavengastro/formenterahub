@@ -1,7 +1,13 @@
 import "server-only";
 import { getSupabase } from "./supabase";
 import { isFakeBackend } from "./env";
-import { cvContentType, type BusinessLeadInput, type CandidateInput, type HiringInput } from "./schemas";
+import {
+  cvContentType,
+  type BusinessLeadInput,
+  type CandidateInput,
+  type EventSubmissionInput,
+  type HiringInput,
+} from "./schemas";
 
 const fake = isFakeBackend;
 
@@ -75,5 +81,20 @@ export async function saveBusinessLead(input: BusinessLeadInput): Promise<void> 
     web_or_instagram: input.webOrInstagram,
     interests: input.interests,
     message: input.message,
+  });
+}
+
+/** Guarda el evento como «pendiente» (valor por defecto de la tabla). No sale en la Agenda hasta revisarlo. */
+export async function saveEventSubmission(input: EventSubmissionInput): Promise<void> {
+  await insert("event_submissions", {
+    event_name: input.eventName,
+    event_date: input.eventDate,
+    start_time: input.startTime || null,
+    place: input.place,
+    description: input.description,
+    link: input.link,
+    contact_name: input.contactName,
+    phone: input.phone,
+    email: input.email,
   });
 }

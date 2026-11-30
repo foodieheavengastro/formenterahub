@@ -25,5 +25,8 @@ test('la política de privacidad cubre lo que exige el RGPD', async ({ page }) =
 
 test('la portada explica qué es y cómo funciona', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Qué vas a encontrar' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Formentera, al día');
+  await expect(page.getByRole('heading', { name: 'Hoy en Formentera' })).toBeVisible();
+  await page.goto('/creditos');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Créditos');
 });

@@ -1,12 +1,13 @@
 import "server-only";
 import { isFakeBackend } from "./env";
 
-export type SubmissionKind = "trabajo" | "personal" | "negocio";
+export type SubmissionKind = "trabajo" | "personal" | "negocio" | "evento";
 
 const SUBJECTS: Record<SubmissionKind, string> = {
   trabajo: "Nuevo candidato",
   personal: "Un negocio busca personal",
   negocio: "Un negocio quiere más clientes",
+  evento: "Evento pendiente de revisar",
 };
 
 /** Avisa al fundador por email. Nunca lanza: si falla, solo lo registra. */

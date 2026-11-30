@@ -73,9 +73,29 @@ export const businessLeadSchema = z.object({
   website: honeypot,
 });
 
+/** Evento propuesto por un negocio o vecino. Se guarda como «pendiente» y solo sale en la Agenda tras revisarlo a mano. */
+export const eventSubmissionSchema = z.object({
+  eventName: text(3, 120, "el nombre del evento"),
+  eventDate: date,
+  startTime: z
+    .string()
+    .trim()
+    .regex(/^$|^([01]\d|2[0-3]):[0-5]\d$/, "Escribe la hora como 18:30")
+    .default(""),
+  place: text(2, 120, "el lugar"),
+  description: text(10, 1000, "de qué va el evento (mínimo 10 caracteres)"),
+  link: optionalText(200),
+  contactName: text(2, 80, "tu nombre"),
+  phone,
+  email,
+  consent,
+  website: honeypot,
+});
+
 export type CandidateInput = z.infer<typeof candidateSchema>;
 export type HiringInput = z.infer<typeof hiringSchema>;
 export type BusinessLeadInput = z.infer<typeof businessLeadSchema>;
+export type EventSubmissionInput = z.infer<typeof eventSubmissionSchema>;
 
 export const CV_MAX_BYTES = 4 * 1024 * 1024;
 const CV_TYPES: Record<string, string> = {
