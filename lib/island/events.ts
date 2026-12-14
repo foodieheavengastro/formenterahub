@@ -24,7 +24,8 @@ export type IslandEvent = {
 
 /** Programa oficial del Consell. Comprobado el 29-11-2026 con Formentera Avui (28-11) y La Voz de Ibiza (20-11), el 30-11-2026
  *  y el 01-12-2026 directamente con el listado de agendaformentera.cat (de ahí salen las horas de Sant Francesc y las citas del 2, 10, 13, 15, 16, 18, 24 y 26 de diciembre).
- *  El 04-12-2026, otra vez con el listado: citas del 9, 10, 11 y 27 de diciembre, el mercado de segunda mano y las fichas oficiales de Fin de Año y Reyes. */
+ *  El 04-12-2026, otra vez con el listado: citas del 9, 10, 11 y 27 de diciembre, el mercado de segunda mano y las fichas oficiales de Fin de Año y Reyes.
+ *  El 14-12-2026, listado y cartel de Navidad: exposición de Blai Bonet y película del 22. La cabalgata sigue sin horario («consultad el cartel» también en el cartel general). */
 export const CONSELL_AGENDA = { name: "Agenda Formentera (Consell)", url: "http://www.agendaformentera.cat/" };
 const CONSELL_LISTADO = { name: "Agenda Formentera (Consell)", url: "https://www.agendaformentera.cat/listado-eventos.php?lang=es" };
 const consellFicha = (id: number) => ({ name: "Agenda Formentera (Consell)", url: `https://www.agendaformentera.cat/evento.php?id_evento=${id}` });
@@ -232,6 +233,28 @@ export const EVENTS: readonly IslandEvent[] = [
     time: "16:30 belén · 18:30 Ritme d'Illa · 20:00 Taller de Veus",
     text: "Belén viviente del colegio Verge Miraculosa en la Sala de Cultura, la orquesta Ritme d'Illa en la plaza de la Constitució y el coro Taller de Veus en la iglesia.",
     source: CONSELL_LISTADO,
+  },
+  {
+    // Comprobado el 14-12-2026 en la ficha 4115: del 7 al 20 de diciembre, solo de lunes a viernes (el último día abierto es el 18).
+    id: "expo-blai-bonet-2026",
+    name: "Exposición itinerante de Blai Bonet",
+    kind: "evento",
+    place: "Biblioteca Marià Villangómez, Sant Francesc",
+    date: { month: 12, day: 18, year: 2026 },
+    time: "Hasta el viernes 18 · de lunes a viernes, 9:00–14:00 y 16:00–20:00",
+    text: "Exposición itinerante sobre el poeta mallorquín Blai Bonet. Se puede visitar cualquier día laborable hasta el 18 de diciembre.",
+    source: consellFicha(4115),
+  },
+  {
+    // Comprobado el 14-12-2026 en la ficha 4096 y en el cartel de Navidad del Consell.
+    id: "nadal-2026-pelicula",
+    name: "Película de Navidad",
+    kind: "evento",
+    place: "Casal de Joves, Sant Francesc",
+    date: { month: 12, day: 22, year: 2026 },
+    time: "18:30",
+    text: "Sesión de cine de Navidad en el Casal de Joves.",
+    source: consellFicha(4096),
   },
   {
     id: "nadal-2026-salsa",
