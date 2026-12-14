@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ACTIVITIES } from "@/lib/island/activities";
 import { mapsRoute, mapsSearch } from "@/lib/island/beaches";
-import { upcomingEvents } from "@/lib/island/events";
+import { dayFromISO, formatLongDay, upcomingEvents } from "@/lib/island/events";
 import { small, type Photo } from "@/lib/island/photos";
 import { byOpenFirst, placeStatus } from "@/lib/island/opening";
 import { PLACES } from "@/lib/island/places";
@@ -17,12 +17,16 @@ import { Arrow, wrap } from "./ui";
 const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
 /* ---------- Agenda ---------- */
-function AgendaCard() {
+/** `today` (YYYY-MM-DD, día de Madrid en el servidor): ordena las citas antes de saber la hora del navegador.
+ *  Hasta entonces no se dice «hoy», «mañana» ni «en N días», que podrían estar desfasados. */
+function AgendaCard({ today }: { today?: string }) {
   const now = useNow(3_600_000);
-  const next = upcomingEvents(now)
-    .map(({ e, days }) => ({ e, days: days ?? 0 }))
+  const { communityEvents } = useIsland();
+  const ref = now ?? (today ? dayFromISO(today) : null);
+  const next = upcomingEvents(ref, communityEvents)
+    .map(({ e, days }) => ({ e, days: now ? days : null }))
     .slice(0, 3);
-  const month = now?.getMonth() ?? 0;
+  const month = ref?.getMonth() ?? 0;
   const marketsOpen = month >= 4 && month <= 9;
   return (
     <div className="card flex min-w-0 flex-col p-5 md:p-6">
@@ -35,9 +39,10 @@ function AgendaCard() {
               <span className="text-[12px] font-semibold uppercase">{MONTHS[e.date!.month - 1]}</span>
             </span>
             <span className="min-w-0">
-              <span className="block truncate font-semibold">{e.name}</span>
+              <span className="line-clamp-2 font-semibold leading-snug break-words">{e.name}</span>
               <span className="block text-[14px] text-muted" suppressHydrationWarning>
-                {e.place} · {days === 0 ? "hoy" : days === 1 ? "mañana" : `en ${days} días`}
+                {e.place}
+                {days !== null && ` · ${days === 0 ? "hoy" : days === 1 ? "mañana" : `en ${days} días`}`}
               </span>
             </span>
           </li>
@@ -173,9 +178,13 @@ function JoinCard() {
   );
 }
 
-export function Dashboard() {
+export function Dashboard({ today }: { today?: string }) {
   const now = useNow(60_000);
-  const date = now ? now.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Madrid" }) : "";
+  const date = now
+    ? now.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Madrid" })
+    : today
+      ? formatLongDay(today)
+      : "";
   return (
     <section id="hoy" aria-labelledby="hoy-titulo" className={`${wrap} scroll-mt-24 pt-10`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -187,7 +196,7 @@ export function Dashboard() {
         </p>
       </div>
       <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <AgendaCard />
+        <AgendaCard today={today} />
         <RecommendedCard />
         <JoinCard />
       </div>

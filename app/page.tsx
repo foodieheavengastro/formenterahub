@@ -9,7 +9,7 @@ import { Places } from "@/components/island/Places";
 import { Services } from "@/components/island/Services";
 import { SiteHeader } from "@/components/island/SiteHeader";
 import { Assistant } from "@/components/island/Assistant";
-import { Dashboard } from "@/components/island/Dashboard";
+import { DashboardSection } from "@/components/island/DashboardSection";
 import { WindBeaches } from "@/components/island/WindBeaches";
 
 /* Portada · sistema "app moderna clara" (ver app/globals.css). */
@@ -19,7 +19,7 @@ export default function Home() {
       <SiteHeader />
       <main>
         <Hero />
-        <Dashboard />
+        <DashboardSection />
         <News />
         <WindBeaches />
         <Activities />

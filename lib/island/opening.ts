@@ -73,3 +73,17 @@ export function byOpenFirst<T extends Place>(places: readonly T[], date: Date | 
     .sort((a, b) => a.r - b.r || a.i - b.i)
     .map((x) => x.p);
 }
+
+/**
+ * En temporada baja separa los sitios «cerrados por temporada» (de temporada y sin horario real de Google)
+ * para plegarlos en la lista. Con horario real manda el horario. Sin fecha (antes de hidratar) o en verano no separa nada.
+ */
+export function splitClosedForSeason<T extends Place>(places: readonly T[], date: Date | null, hours: HoursMap) {
+  const shown: T[] = [];
+  const closedForSeason: T[] = [];
+  for (const p of places) {
+    const folded = date !== null && p.seasonal && isOffSeason(date) && !hours[p.id]?.periods.length;
+    (folded ? closedForSeason : shown).push(p);
+  }
+  return { shown, closedForSeason };
+}

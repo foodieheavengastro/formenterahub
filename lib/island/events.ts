@@ -18,16 +18,32 @@ export type IslandEvent = {
   photo?: Photo;
   /** De dónde sale la fecha (citas sueltas). */
   source?: { name: string; url: string };
+  /** Programa de este año de una fiesta fija (id de la fiesta): mientras no pasa, la fiesta genérica no sale. Debe caer el mismo día. */
+  replaces?: string;
 };
 
-/** Programa oficial del Consell. Comprobado el 29-11-2026 con Formentera Avui (28-11) y La Voz de Ibiza (20-11). */
+/** Programa oficial del Consell. Comprobado el 29-11-2026 con Formentera Avui (28-11) y La Voz de Ibiza (20-11), el 30-11-2026
+ *  y el 01-12-2026 directamente con el listado de agendaformentera.cat (de ahí salen las horas de Sant Francesc y las citas del 2, 10, 13, 15, 16, 18, 24 y 26 de diciembre).
+ *  El 04-12-2026, otra vez con el listado: citas del 9, 10, 11 y 27 de diciembre, el mercado de segunda mano y las fichas oficiales de Fin de Año y Reyes. */
 export const CONSELL_AGENDA = { name: "Agenda Formentera (Consell)", url: "http://www.agendaformentera.cat/" };
+const CONSELL_LISTADO = { name: "Agenda Formentera (Consell)", url: "https://www.agendaformentera.cat/listado-eventos.php?lang=es" };
+const consellFicha = (id: number) => ({ name: "Agenda Formentera (Consell)", url: `https://www.agendaformentera.cat/evento.php?id_evento=${id}` });
 const NADAL_2026 = {
   name: "Programa de Navidad 2026-27 del Consell",
   url: "https://formenteraavui.com/2026/11/28/las-fiestas-navidenas-comienzan-formentera-1-diciembre-encendido-del-alumbrado-la-inauguracion-del-mercat-nadal/",
 };
 
 export const EVENTS: readonly IslandEvent[] = [
+  {
+    // Comprobado el 04-12-2026 en el listado del Consell (agendaformentera.cat, ficha 3929). Va primero porque es el único que abre todo el año.
+    id: "mercado-segunda-mano",
+    name: "Mercado de segunda mano",
+    kind: "mercado",
+    place: "Jardí de ses Eres, Sant Francesc",
+    recurring: "Martes y sábados de 11:00 a 14:00, también en invierno",
+    text: "Puestos de segunda mano en el Jardí de ses Eres de Sant Francesc. Es el mercado que sigue abierto en invierno.",
+    source: consellFicha(3929),
+  },
   {
     id: "mercado-mola",
     name: "Fira Artesanal de La Mola",
@@ -75,6 +91,27 @@ export const EVENTS: readonly IslandEvent[] = [
 
   // Navidad 2026-27 y otras citas de diciembre (programa del Consell).
   {
+    id: "concert-sant-francesc-2026",
+    name: "Concierto de Sant Francesc",
+    kind: "evento",
+    place: "Iglesia de Sant Francesc",
+    date: { month: 12, day: 2, year: 2026 },
+    time: "17:30",
+    text: "La banda municipal y el grupo instrumental de la Escuela de Música y Danza de Formentera abren las fiestas de Sant Francesc.",
+    source: CONSELL_LISTADO,
+  },
+  {
+    id: "sant-francesc-2026",
+    replaces: "sant-francesc",
+    name: "Diada de Sant Francesc",
+    kind: "fiesta",
+    place: "Sant Francesc",
+    date: { month: 12, day: 3, year: 2026 },
+    time: "10:00 frit de polp · 12:00 misa · 13:00 procesión · 20:30 conciertos",
+    text: "Desayuno de frit de polp en el Jardí de ses Eres, misa con el Coro Polifónico, procesión y ball pagès con Es Pastorells y Es Xacoters en la plaza (13:30). Arròs de matances a las 14:30, barbacoa a las 19:00 y, por la noche, Aires Formenterencs y Projecte Mut.",
+    source: CONSELL_LISTADO,
+  },
+  {
     id: "nadal-2026-encesa",
     name: "Encendido de Navidad y Mercat de Nadal",
     kind: "evento",
@@ -85,24 +122,66 @@ export const EVENTS: readonly IslandEvent[] = [
     source: NADAL_2026,
   },
   {
+    // Comprobado el 30-11-2026: el concierto forma parte de los actos por los 300 años de la iglesia.
     id: "simfonica-2026",
-    name: "Cuarteto de la Simfònica de les Illes Balears",
+    name: "300 años de la iglesia",
     kind: "evento",
     place: "Iglesia de Sant Francesc",
     date: { month: 12, day: 4, year: 2026 },
-    time: "18:00",
-    text: "Concierto de cuerda con Mozart y Turina. Entrada libre hasta completar el aforo.",
-    source: { name: "Formentera Avui", url: "https://formenteraavui.com/2026/11/29/cuarteto-cuerda-la-sinfonica-balear-ofrecera-concierto-formentera/" },
+    time: "17:00 conferencia · 18:00 concierto · 19:00 misa",
+    text: "Conferencia de Jaume Escandell sobre la historia del templo, concierto del cuarteto de cuerda de la Simfònica de les Illes Balears (Mozart y Turina, entrada libre hasta completar el aforo) y misa. El Consell entrega a la parroquia una placa de bronce conmemorativa.",
+    source: { name: "Formentera Avui", url: "https://formenteraavui.com/2026/11/30/formentera-conmemora-los-300-anos-la-iglesia-sant-francesc-una-placa-bronce-inspirada-la-puerta-del-templo/" },
   },
   {
+    // Corregido el 01-12-2026 con el listado del Consell: sale de Sant Ferran y la carrera empieza a las 16:30.
     id: "minimarato-2026",
     name: "47.ª Minimaratón Memorial John Tunks",
     kind: "evento",
-    place: "Plaza de la Constitució, Sant Francesc",
+    place: "Salida desde Sant Ferran",
     date: { month: 12, day: 12, year: 2026 },
-    time: "16:15",
-    text: "La carrera popular de las fiestas de Sant Francesc.",
-    source: { name: "Formentera Avui", url: "https://formenteraavui.com/2026/11/19/aires-formenterencs-projecte-mut-animaran-las-fiestas-sant-francesc-xavier/" },
+    time: "16:30 salida · dorsales desde las 14:30",
+    text: "La carrera popular de las fiestas: 12 km de atletismo y patinaje, y carreras infantiles. Inscripción en elitechip.net, gratis para menores de 16 años.",
+    source: CONSELL_LISTADO,
+  },
+  {
+    id: "nadal-2026-expo",
+    name: "Exposición colectiva de Navidad",
+    kind: "evento",
+    place: "Sala d'Exposicions Ajuntament Vell, Sant Francesc",
+    date: { month: 12, day: 9, year: 2026 },
+    time: "19:00 inauguración",
+    text: "Exposición colectiva de artistas de la isla. Después de la inauguración, abre cada día desde las 11:00 durante las fiestas.",
+    source: consellFicha(4077),
+  },
+  {
+    id: "nadal-2026-taller",
+    name: "Taller de decoración de Navidad",
+    kind: "evento",
+    place: "Casal de Joves, Sant Francesc",
+    date: { month: 12, day: 10, year: 2026 },
+    time: "18:30 (también el 11)",
+    text: "Taller para hacer adornos de Navidad, organizado por el Casal de Joves.",
+    source: consellFicha(4082),
+  },
+  {
+    id: "nadal-2026-contacontes",
+    name: "Cuentacuentos «L'arbret màgic de Nadal»",
+    kind: "evento",
+    place: "Punt de Lectura de Sant Ferran",
+    date: { month: 12, day: 11, year: 2026 },
+    time: "17:30",
+    text: "Cuentacuentos de Navidad con Laura Mandarina, para niños de 4 a 9 años.",
+    source: consellFicha(4084),
+  },
+  {
+    id: "nadal-2026-nadales",
+    name: "Cantamos villancicos",
+    kind: "evento",
+    place: "Sala de Cultura (Cine), Sant Francesc",
+    date: { month: 12, day: 10, year: 2026 },
+    time: "17:30",
+    text: "Los coles y el instituto de la isla cantan villancicos. Con chocolatada y coca dolça sin gluten ni lactosa.",
+    source: CONSELL_LISTADO,
   },
   {
     id: "nadal-2026-concerts",
@@ -115,6 +194,26 @@ export const EVENTS: readonly IslandEvent[] = [
     source: NADAL_2026,
   },
   {
+    id: "nadal-2026-cant",
+    name: "Canto de Navidad",
+    kind: "evento",
+    place: "Club de Jubilats de Sant Francesc",
+    date: { month: 12, day: 13, year: 2026 },
+    time: "18:00",
+    text: "Cantadores y cantadoras de la isla y, después, bailes de salón con DJ Karlos.",
+    source: CONSELL_LISTADO,
+  },
+  {
+    id: "nadal-2026-concerts-escola",
+    name: "Conciertos de Navidad",
+    kind: "evento",
+    place: "Iglesia de Sant Francesc",
+    date: { month: 12, day: 15, year: 2026 },
+    time: "17:30 (también el 16)",
+    text: "La Escuela de Música y Danza y el Conservatorio: el 15, iniciación, coral infantil y coro; el 16, grupo instrumental y coral polifónica.",
+    source: CONSELL_LISTADO,
+  },
+  {
     id: "nadal-2026-papa-noel",
     name: "Visita de Papá Noel",
     kind: "evento",
@@ -123,6 +222,16 @@ export const EVENTS: readonly IslandEvent[] = [
     time: "16:30 y 18:30",
     text: "Con chocolatada y coca sin gluten ni lactosa. Hay que reservar entrada en entradesformentera.cat.",
     source: NADAL_2026,
+  },
+  {
+    id: "nadal-2026-betlem",
+    name: "Belén viviente y conciertos",
+    kind: "evento",
+    place: "Sant Francesc",
+    date: { month: 12, day: 18, year: 2026 },
+    time: "16:30 belén · 18:30 Ritme d'Illa · 20:00 Taller de Veus",
+    text: "Belén viviente del colegio Verge Miraculosa en la Sala de Cultura, la orquesta Ritme d'Illa en la plaza de la Constitució y el coro Taller de Veus en la iglesia.",
+    source: CONSELL_LISTADO,
   },
   {
     id: "nadal-2026-salsa",
@@ -135,14 +244,45 @@ export const EVENTS: readonly IslandEvent[] = [
     source: NADAL_2026,
   },
   {
+    id: "nadal-2026-maitines",
+    name: "Misa de maitines y caramelles",
+    kind: "evento",
+    place: "Iglesia de Sant Francesc",
+    date: { month: 12, day: 24, year: 2026 },
+    time: "23:59",
+    text: "La misa de Nochebuena con las caramelles, los cantos tradicionales de Navidad de la isla.",
+    source: CONSELL_LISTADO,
+  },
+  {
+    id: "nadal-2026-caramelles",
+    name: "Caramelles en Sant Ferran y La Mola",
+    kind: "evento",
+    place: "Iglesias de Sant Ferran y El Pilar de la Mola",
+    date: { month: 12, day: 26, year: 2026 },
+    time: "11:00 Sant Ferran · 17:00 La Mola",
+    text: "Misa con caramelles de Navidad en las otras dos parroquias de la isla.",
+    source: CONSELL_LISTADO,
+  },
+  {
+    id: "nadal-2026-diverespai",
+    name: "Diverespai de Navidad",
+    kind: "evento",
+    place: "Mòdul esportiu, Sant Francesc",
+    date: { month: 12, day: 27, year: 2026 },
+    time: "Del 27 de diciembre al 4 de enero",
+    text: "Espacio de juegos para niños durante las vacaciones de Navidad. Los horarios están en el cartel del Consell.",
+    source: consellFicha(4105),
+  },
+  {
     id: "nadal-2026-cap-any",
     name: "Fiesta de Fin de Año",
     kind: "evento",
     place: "Mercat de Nadal, Sant Francesc",
     date: { month: 12, day: 31, year: 2026 },
     time: "Desde la 1:00 (ya 1 de enero)",
-    text: "Después de las campanadas, sesión del DJ Sr. Cardona en la plaza.",
-    source: NADAL_2026,
+    text: "Después de las campanadas, sesión del DJ Sr. Cardona en el Mercat de Nadal.",
+    // Desde el 04-12-2026 también está en la agenda oficial del Consell.
+    source: consellFicha(4099),
   },
   {
     id: "reis-2027",
@@ -151,8 +291,8 @@ export const EVENTS: readonly IslandEvent[] = [
     place: "Toda la isla",
     date: { month: 1, day: 5, year: 2027 },
     time: "18:30 chocolatada en el Casal de Joves",
-    text: "Los Reyes Magos recorren la isla. El horario de la cabalgata aún no está publicado.",
-    source: NADAL_2026,
+    text: "Los Reyes Magos recorren la isla. La ficha del Consell remite al cartel; el horario de la cabalgata aún no está publicado en texto.",
+    source: consellFicha(4101),
   },
 ];
 
@@ -168,11 +308,34 @@ export function daysUntil(date: EventDate, now: Date) {
 /** Citas con fecha que aún no han pasado, de la más cercana a la más lejana. Sin `now` (antes de hidratar) va por calendario.
  *  `extra`: eventos de la comunidad ya aprobados a mano (ver `community-events.ts`). */
 export function upcomingEvents(now: Date | null, extra: readonly IslandEvent[] = []) {
-  return [...EVENTS, ...extra]
+  const list = [...EVENTS, ...extra]
     .filter((e) => e.date)
     .map((e) => ({ e, days: now ? daysUntil(e.date!, now) : null }))
-    .filter(({ days }) => days === null || days >= 0)
+    .filter(({ days }) => days === null || days >= 0);
+  // Si el programa de este año de una fiesta aún no ha pasado, se enseña ese en vez de la fiesta genérica.
+  const replaced = new Set(list.map(({ e }) => e.replaces).filter(Boolean));
+  return list
+    .filter(({ e }) => !replaced.has(e.id))
     .sort((a, b) => (a.days ?? 0) - (b.days ?? 0) || order(a.e.date!) - order(b.e.date!));
+}
+
+/** Día de hoy en Formentera (YYYY-MM-DD), aunque el servidor esté en UTC. */
+export function madridDay(date: Date) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+}
+
+/** «2026-12-04» → fecha local a mediodía (lo que espera `daysUntil`). Null si no es una fecha. */
+export function dayFromISO(iso: string): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12) : null;
+}
+
+/** «2026-12-04» → «viernes, 4 de diciembre» (sin depender de la zona horaria del servidor). Vacío si no es una fecha. */
+export function formatLongDay(iso: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return "";
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12));
+  return d.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 }
 
 const order = (d: EventDate) => (d.year ?? 0) * 10000 + d.month * 100 + d.day;
@@ -207,4 +370,39 @@ export function fromSubmission(row: ApprovedSubmission): IslandEvent | null {
     text: row.description,
     source: link ? { name: "Organizador", url: link } : undefined,
   };
+}
+
+/**
+ * Valida en el navegador lo que llega de `/api/eventos` (eventos de la comunidad ya aprobados).
+ * Solo deja pasar los campos que se publican y enlaces http(s); si algo no cuadra, lo descarta.
+ */
+export function parseCommunityEvents(json: unknown): IslandEvent[] {
+  if (!Array.isArray(json)) return [];
+  const str = (v: unknown, max = 300) => (typeof v === "string" && v.trim() && v.length <= max ? v : undefined);
+  const out: IslandEvent[] = [];
+  for (const raw of json) {
+    if (!raw || typeof raw !== "object") continue;
+    const r = raw as Record<string, unknown>;
+    const id = str(r.id, 80);
+    const name = str(r.name, 120);
+    const place = str(r.place, 120);
+    const text = str(r.text, 1000) ?? "";
+    const d = r.date as Record<string, unknown> | undefined;
+    if (!id?.startsWith("comunidad-") || !name || !place || !d || typeof d !== "object") continue;
+    const { year, month, day } = d;
+    if (![year, month, day].every(Number.isInteger) || (month as number) < 1 || (month as number) > 12 || (day as number) < 1 || (day as number) > 31) continue;
+    const src = r.source as Record<string, unknown> | undefined;
+    const url = src && typeof src === "object" ? str(src.url, 500) : undefined;
+    out.push({
+      id,
+      name,
+      kind: "evento",
+      place,
+      date: { year: year as number, month: month as number, day: day as number },
+      time: str(r.time, 40),
+      text,
+      source: url && /^https?:\/\//i.test(url) ? { name: "Organizador", url } : undefined,
+    });
+  }
+  return out;
 }

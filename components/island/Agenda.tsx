@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { CONSELL_AGENDA, EVENTS, formatDay, upcomingEvents, type IslandEvent } from "@/lib/island/events";
+import { CONSELL_AGENDA, EVENTS, dayFromISO, formatDay, upcomingEvents, type IslandEvent } from "@/lib/island/events";
 import { useNow } from "./IslandProvider";
 import { Arrow, SectionHead, wrap } from "./ui";
 
@@ -12,9 +12,12 @@ function when(days: number) {
   return `En ${days} días`;
 }
 
-export function Agenda({ extra = [] }: { extra?: IslandEvent[] }) {
+/** `today` (YYYY-MM-DD, día de Madrid en el servidor): ordena la agenda antes de saber la hora del navegador.
+ *  Hasta entonces las fechas salen sin «en N días», que podría estar desfasado. */
+export function Agenda({ extra = [], today }: { extra?: IslandEvent[]; today?: string }) {
   const now = useNow(3_600_000);
-  const [next, ...more] = upcomingEvents(now, extra);
+  const list = upcomingEvents(now ?? (today ? dayFromISO(today) : null), extra);
+  const [next, ...more] = now ? list : list.map((x) => ({ ...x, days: null }));
   const rest = more.slice(0, 6);
   const markets = EVENTS.filter((e) => e.recurring);
 

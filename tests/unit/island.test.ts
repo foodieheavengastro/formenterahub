@@ -159,7 +159,7 @@ describe("noticias", () => {
   });
 });
 
-import { byOpenFirst, madridMinute, openInfo, placeStatus, type Period } from "@/lib/island/opening";
+import { byOpenFirst, madridMinute, openInfo, placeStatus, type Period, splitClosedForSeason } from "@/lib/island/opening";
 import { PLACES } from "@/lib/island/places";
 
 describe("horarios: abierto ahora", () => {
@@ -186,6 +186,43 @@ describe("horarios: abierto ahora", () => {
     expect(madridMinute(new Date("2026-11-28T17:00:00Z"))).toBe(at(6, 18));
   });
 
+  it("cada sitio tiene un id único (lo usan los horarios y Mi lista)", () => {
+    const ids = PLACES.map((p) => p.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("en invierno hay al menos 9 sitios que abren todo el año", () => {
+    expect(PLACES.filter((p) => !p.seasonal).length).toBeGreaterThanOrEqual(9);
+  });
+
+  it("hay sitios de invierno fuera de Sant Francesc (Sant Ferran, Migjorn y Es Pujols)", () => {
+    const winterAreas = new Set(PLACES.filter((p) => !p.seasonal).map((p) => p.area));
+    expect(winterAreas.has("Sant Ferran")).toBe(true);
+    expect(winterAreas.has("Migjorn")).toBe(true);
+    expect(winterAreas.has("Es Pujols")).toBe(true);
+  });
+
+  it("en invierno pliega los cerrados por temporada y deja a la vista los que abren", () => {
+    const winter = new Date("2026-12-01T12:30:00Z");
+    const { shown, closedForSeason } = splitClosedForSeason(PLACES, winter, {});
+    expect(closedForSeason.length).toBeGreaterThan(0);
+    expect(closedForSeason.every((p) => p.seasonal)).toBe(true);
+    expect(shown.every((p) => !p.seasonal)).toBe(true);
+    expect(shown.length + closedForSeason.length).toBe(PLACES.length);
+  });
+
+  it("en verano o antes de saber la fecha no pliega nada", () => {
+    expect(splitClosedForSeason(PLACES, new Date("2026-07-15T12:00:00Z"), {}).closedForSeason).toEqual([]);
+    expect(splitClosedForSeason(PLACES, null, {}).closedForSeason).toEqual([]);
+  });
+
+  it("si el horario real dice que un sitio de temporada abre, no se pliega", () => {
+    const winter = new Date("2026-12-01T12:30:00Z"); // martes, 13:30 en Madrid
+    const periods = [{ open: { day: 2, hour: 12, minute: 0 }, close: { day: 2, hour: 16, minute: 0 } }];
+    const { shown } = splitClosedForSeason(PLACES, winter, { "juan-y-andrea": { periods } });
+    expect(shown.map((p) => p.id)).toContain("juan-y-andrea");
+  });
+
   it("pone primero los abiertos y en invierno deja al final los de temporada", () => {
     const winter = new Date("2026-11-28T12:30:00Z");
     const sorted = byOpenFirst(PLACES, winter, {});
@@ -197,7 +234,7 @@ describe("horarios: abierto ahora", () => {
   });
 });
 
-import { EVENTS, daysUntil, fromSubmission, upcomingEvents } from "@/lib/island/events";
+import { EVENTS, dayFromISO, daysUntil, formatLongDay, fromSubmission, madridDay, parseCommunityEvents, upcomingEvents } from "@/lib/island/events";
 
 describe("agenda", () => {
   it("las fiestas de cada año vuelven al año siguiente", () => {
@@ -210,7 +247,7 @@ describe("agenda", () => {
   it("lista solo lo que no ha pasado, en orden", () => {
     const list = upcomingEvents(new Date(2026, 11, 2));
     expect(list.map((x) => x.e.id)).not.toContain("nadal-2026-encesa");
-    expect(list[0].e.id).toBe("sant-francesc");
+    expect(list[0].e.id).toBe("concert-sant-francesc-2026");
     const days = list.map((x) => x.days!);
     expect([...days].sort((a, b) => a - b)).toEqual(days);
   });
@@ -220,6 +257,64 @@ describe("agenda", () => {
   });
   it("cada cita suelta dice de dónde sale la fecha", () => {
     for (const e of EVENTS.filter((x) => x.date?.year)) expect(e.source?.url).toMatch(/^https?:\/\//);
+  });
+  it("el programa de este año sustituye a la fiesta fija hasta que pasa", () => {
+    const before = upcomingEvents(new Date(2026, 11, 2)).map((x) => x.e.id);
+    expect(before).toContain("sant-francesc-2026");
+    expect(before).not.toContain("sant-francesc");
+    const after = upcomingEvents(new Date(2026, 11, 4)).map((x) => x.e.id);
+    expect(after).not.toContain("sant-francesc-2026");
+    expect(after).toContain("sant-francesc"); // vuelve para 2027
+  });
+  it("una sustitución solo vale si cae el mismo día que la fiesta fija", () => {
+    for (const e of EVENTS.filter((x) => x.replaces)) {
+      const base = EVENTS.find((x) => x.id === e.replaces)!;
+      expect(base, e.id).toBeDefined();
+      expect([e.date?.month, e.date?.day]).toEqual([base.date?.month, base.date?.day]);
+    }
+  });
+  it("programa de Navidad 2026 del Consell: conciertos, caramelles y belén", () => {
+    const byId = (id: string) => EVENTS.find((e) => e.id === id);
+    expect(byId("concert-sant-francesc-2026")?.date).toEqual({ year: 2026, month: 12, day: 2 });
+    expect(byId("nadal-2026-concerts-escola")?.date).toEqual({ year: 2026, month: 12, day: 15 });
+    expect(byId("nadal-2026-maitines")?.date).toEqual({ year: 2026, month: 12, day: 24 });
+    expect(byId("nadal-2026-caramelles")?.date).toEqual({ year: 2026, month: 12, day: 26 });
+    expect(byId("minimarato-2026")?.place).toMatch(/Sant Ferran/);
+  });
+  it("revisión del 04-12-2026 con el listado del Consell: citas nuevas de diciembre", () => {
+    const byId = (id: string) => EVENTS.find((e) => e.id === id);
+    expect(byId("nadal-2026-expo")?.date).toEqual({ year: 2026, month: 12, day: 9 });
+    expect(byId("nadal-2026-taller")?.date).toEqual({ year: 2026, month: 12, day: 10 });
+    expect(byId("nadal-2026-contacontes")?.date).toEqual({ year: 2026, month: 12, day: 11 });
+    expect(byId("nadal-2026-contacontes")?.place).toMatch(/Sant Ferran/);
+    expect(byId("nadal-2026-diverespai")?.date).toEqual({ year: 2026, month: 12, day: 27 });
+  });
+  it("Fin de Año y Reyes citan su ficha del Consell, no solo la prensa", () => {
+    const byId = (id: string) => EVENTS.find((e) => e.id === id);
+    expect(byId("nadal-2026-cap-any")?.source?.url).toMatch(/agendaformentera\.cat\/evento\.php\?id_evento=4099/);
+    expect(byId("reis-2027")?.source?.url).toMatch(/agendaformentera\.cat\/evento\.php\?id_evento=4101/);
+  });
+  it("el mercado de segunda mano de Sant Francesc sale como mercado de todo el año", () => {
+    const m = EVENTS.find((e) => e.id === "mercado-segunda-mano");
+    expect(m?.kind).toBe("mercado");
+    expect(m?.recurring).toMatch(/[Mm]artes y sábados/);
+    expect(m?.date).toBeUndefined();
+  });
+  it("antes de hidratar, la agenda usa el día del servidor en hora de Madrid", () => {
+    expect(madridDay(new Date("2026-12-04T22:30:00Z"))).toBe("2026-12-04");
+    expect(madridDay(new Date("2026-12-04T23:30:00Z"))).toBe("2026-12-05"); // ya es día 5 en Formentera
+    const ids = upcomingEvents(dayFromISO("2026-12-04")).map((x) => x.e.id);
+    expect(ids[0]).toBe("simfonica-2026");
+    expect(ids).not.toContain("nadal-2026-encesa");
+    expect(dayFromISO("no-es-fecha")).toBeNull();
+  });
+  it("antes de hidratar, «Hoy en Formentera» enseña la fecha del servidor con el día de la semana", () => {
+    expect(formatLongDay("2026-12-04")).toBe("viernes, 4 de diciembre");
+    expect(formatLongDay("2027-01-05")).toBe("martes, 5 de enero");
+    expect(formatLongDay("no-es-fecha")).toBe("");
+  });
+  it("los nombres de las citas caben en una tarjeta del móvil", () => {
+    for (const e of EVENTS.filter((x) => x.date)) expect(e.name.length, e.name).toBeLessThanOrEqual(40);
   });
 });
 
@@ -249,5 +344,37 @@ describe("agenda: eventos de la comunidad aprobados", () => {
     const ids = upcomingEvents(new Date(2026, 11, 18), extra).map((x) => x.e.id);
     expect(ids.indexOf("comunidad-abc")).toBeLessThan(ids.indexOf("nadal-2026-salsa"));
     expect(upcomingEvents(new Date(2026, 11, 20), extra).map((x) => x.e.id)).not.toContain("comunidad-abc");
+  });
+});
+
+describe("agenda: eventos de la comunidad en el navegador (panel y asistente)", () => {
+  const ok = fromSubmission({
+    id: "abc", event_name: "Concierto solidario", event_date: "2026-12-19", start_time: "20:30:00",
+    place: "Sant Ferran", description: "Música en directo.", link: "https://example.com",
+  })!;
+  it("acepta lo que devuelve /api/eventos tal cual", () => {
+    expect(parseCommunityEvents(JSON.parse(JSON.stringify([ok])))).toEqual([ok]);
+  });
+  it("si la respuesta no es una lista, no hay eventos (y la web sigue)", () => {
+    expect(parseCommunityEvents({ error: "x" })).toEqual([]);
+    expect(parseCommunityEvents(null)).toEqual([]);
+  });
+  it("descarta entradas mal formadas o que no vienen de la comunidad", () => {
+    const bad = [
+      { ...ok, id: "sant-francesc" },
+      { ...ok, name: "" },
+      { ...ok, date: { month: 13, day: 1, year: 2026 } },
+      { ...ok, date: undefined },
+      { ...ok, source: { name: "x", url: "javascript:alert(1)" } },
+      "texto",
+    ];
+    const out = parseCommunityEvents([ok, ...bad]);
+    expect(out.map((e) => e.id)).toEqual(["comunidad-abc", "comunidad-abc"]);
+    expect(out[1].source).toBeUndefined();
+  });
+  it("nunca deja pasar datos de contacto aunque vinieran en la respuesta", () => {
+    const [e] = parseCommunityEvents([{ ...ok, contact_email: "a@b.c", contact_phone: "600000000" }]);
+    expect(Object.keys(e)).not.toContain("contact_email");
+    expect(Object.keys(e)).not.toContain("contact_phone");
   });
 });

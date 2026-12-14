@@ -53,7 +53,7 @@ function Step({ time, title, children }: { time: string; title: string; children
 }
 
 export function Assistant() {
-  const { weather, hours } = useIsland();
+  const { weather, hours, communityEvents } = useIsland();
   const [open, setOpen] = useState(false);
   // Empieza oculto (igual en servidor y navegador); la primera comprobación decide.
   const [heroVisible, setHeroVisible] = useState(true);
@@ -258,7 +258,7 @@ export function Assistant() {
           );
         }
         case "agenda": {
-          const next = upcomingEvents(now)
+          const next = upcomingEvents(now, communityEvents)
             .map(({ e, days }) => ({ e, d: days ?? 0 }))
             .slice(0, 3);
           return (
@@ -330,7 +330,7 @@ export function Assistant() {
           return "No te he entendido del todo. Prueba con una de estas preguntas, o escribe cosas como «playa», «comer arroz», «farmacia», «ferry» o «trabajo».";
       }
     },
-    [weather.data, hours],
+    [weather.data, hours, communityEvents],
   );
 
   const ask = useCallback(

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { parseCommunityEvents, type IslandEvent } from "@/lib/island/events";
 import type { HoursMap } from "@/lib/island/opening";
 import type { Weather } from "@/lib/island/weather";
 
@@ -11,6 +12,8 @@ type IslandContextValue = {
   retryWeather: () => void;
   /** Horarios reales de los sitios (vacío si no hay clave de Google). */
   hours: HoursMap;
+  /** Eventos de la comunidad aprobados a mano en Supabase (vacío si no hay o falla). */
+  communityEvents: IslandEvent[];
   favorites: string[];
   toggleFavorite: (key: string) => void;
   isFavorite: (key: string) => boolean;
@@ -62,6 +65,14 @@ export function IslandProvider({ children }: { children: React.ReactNode }) {
       .catch(() => {});
   }, []);
 
+  const [communityEvents, setCommunityEvents] = useState<IslandEvent[]>([]);
+  useEffect(() => {
+    fetch("/api/eventos", { signal: AbortSignal.timeout(10000) })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((json: unknown) => setCommunityEvents(parseCommunityEvents(json)))
+      .catch(() => {});
+  }, []);
+
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
@@ -89,8 +100,8 @@ export function IslandProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ weather, retryWeather, hours, favorites, toggleFavorite, isFavorite: (k: string) => favorites.includes(k) }),
-    [weather, retryWeather, hours, favorites, toggleFavorite],
+    () => ({ weather, retryWeather, hours, communityEvents, favorites, toggleFavorite, isFavorite: (k: string) => favorites.includes(k) }),
+    [weather, retryWeather, hours, communityEvents, favorites, toggleFavorite],
   );
 
   return <IslandContext.Provider value={value}>{children}</IslandContext.Provider>;

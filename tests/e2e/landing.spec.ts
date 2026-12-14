@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { dayFromISO, madridDay, upcomingEvents } from '../../lib/island/events';
 
 test('portada muestra los 3 botones y enlaza bien', async ({ page }) => {
   await page.goto('/');
@@ -105,4 +106,92 @@ test('los puntos de la foto de portada se pueden pulsar con el ratón', async ({
   // Un clic real (sin forzar): falla si algo tapa el punto.
   await dot.click();
   await expect(page).toHaveURL(/#planes$/);
+});
+
+test('los eventos de la comunidad aprobados salen en el panel y en el asistente', async ({ page }) => {
+  const d = new Date();
+  const date = { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() }; // hoy: sale el primero
+  await page.route('**/api/eventos', (route) =>
+    route.fulfill({
+      json: [{ id: 'comunidad-e2e', name: 'Concierto solidario de prueba', kind: 'evento', place: 'Sant Ferran', date, time: '20:30', text: 'Prueba.' }],
+    }),
+  );
+  await page.goto('/');
+  const panel = page.locator('#hoy');
+  await expect(panel.getByText('Concierto solidario de prueba')).toBeVisible();
+  await expect(panel.getByText(/Sant Ferran · hoy/)).toBeVisible();
+  // El botón del asistente aparece al bajar de la portada.
+  await page.locator('#servicios').scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: '¿Qué quieres hacer hoy?', exact: true }).click();
+  const chat = page.getByRole('dialog', { name: 'Asistente de FormenteraHub' });
+  await chat.getByLabel('Tu pregunta').fill('¿qué hay esta semana?');
+  await chat.getByRole('button', { name: 'Enviar pregunta' }).click();
+  await expect(chat).toContainText('Concierto solidario de prueba');
+});
+
+test('sin eventos de la comunidad, /api/eventos responde una lista vacía', async ({ request }) => {
+  const r = await request.get('/api/eventos');
+  expect(r.ok()).toBe(true);
+  expect(await r.json()).toEqual([]);
+});
+
+test('en invierno, dónde comer pliega los sitios cerrados por temporada', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-01T12:30:00Z'));
+  await page.goto('/#sitios');
+  const sitios = page.locator('#sitios');
+  const juan = sitios.getByRole('heading', { level: 3, name: 'Juan y Andrea' });
+  await expect(sitios.getByRole('heading', { level: 3, name: 'Can Forn' })).toBeVisible();
+  await expect(juan).toHaveCount(0);
+  const toggle = sitios.getByRole('button', { name: /de temporada/ });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(juan).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  // Buscar un sitio de temporada lo encuentra aunque esté plegado.
+  await toggle.click();
+  await sitios.getByRole('searchbox', { name: 'Buscar un sitio' }).fill('Juan');
+  await expect(juan).toBeVisible();
+});
+
+test('sin JavaScript, la agenda ya sale ordenada por la fecha de hoy (sin citas pasadas)', async ({ browser }) => {
+  // Es lo que ve Google y lo que se ve en un móvil lento antes de hidratar.
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  // Sin JS puede haber dos copias de la sección (la de espera y la ya cargada): ninguna debe enseñar citas pasadas.
+  const copies = await page.locator('section#agenda').all();
+  expect(copies.length).toBeGreaterThan(0);
+  // El encendido de Navidad fue el 1-12-2026: a partir del 2 no debe salir nunca.
+  for (const agenda of copies) await expect(agenda).not.toContainText('Encendido de Navidad');
+  await expect(page.locator('section#agenda').getByText(/^Próxim[ao] (fiesta|evento) · /).first()).toBeVisible();
+  await ctx.close();
+});
+
+test('sin JavaScript, «Próximos eventos» de la portada ya sale con las citas de hoy y sin «hoy» falsos', async ({ browser }) => {
+  // Antes salían fiestas de mayo y julio marcadas como «hoy» hasta hidratar (lo que ve Google y un móvil lento).
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  const card = page.locator('section#hoy .card').filter({ has: page.getByRole('heading', { name: 'Próximos eventos' }) });
+  await expect(card).toHaveCount(1);
+  const first = upcomingEvents(dayFromISO(madridDay(new Date())))[0].e;
+  await expect(card.locator('li').first()).toContainText(first.name);
+  // Sin la hora real del navegador no se dice «hoy», «mañana» ni «en N días»: podrían estar desfasados.
+  await expect(card).not.toContainText(/· (hoy|mañana|en \d+ días)/);
+  await expect(card).not.toContainText('Encendido de Navidad');
+  // La fecha de cabecera tampoco sale vacía.
+  await expect(page.locator('section#hoy p').first()).not.toBeEmpty();
+  await ctx.close();
+});
+
+test('en el móvil, los nombres de «Próximos eventos» se leen enteros (sin cortar con «…»)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const card = page.locator('section#hoy .card').filter({ has: page.getByRole('heading', { name: 'Próximos eventos' }) });
+  const names = card.locator('li span.font-semibold');
+  await expect(names.first()).toBeVisible();
+  for (const el of await names.all()) {
+    const cut = await el.evaluate((n) => n.scrollWidth > n.clientWidth + 1);
+    expect(cut, await el.innerText()).toBe(false);
+  }
 });

@@ -133,6 +133,79 @@ export const PLACES: readonly Place[] = [
     text: "Terraza en la plaza de Sant Francesc, buena para un café o un bocadillo.",
     query: "Bar Centro, Sant Francesc, Formentera",
   },
+
+  // Abiertos en invierno, comprobado el 30-11-2026 con dos fuentes: horario de esta semana en Google Maps
+  // y la lista de sitios abiertos en invierno de Formotor (formotor.com/blog/restaurantes-abiertos-formentera-invierno)
+  // o de PIME Formentera (pimef.es/bares-y-restaurantes-en-invierno). Algunos cierran un día a la semana: mejor llamar.
+  {
+    id: "bon-temps",
+    name: "Bon Temps",
+    category: "cafe",
+    kind: "Cafetería y pizzería",
+    area: "Sant Francesc",
+    text: "En la calle Santa Maria de Sant Francesc. Abre desde primera hora para desayunos y sigue hasta la noche.",
+    query: "Bon Temps, Sant Francesc, Formentera",
+  },
+  {
+    id: "es-raco-des-pa",
+    name: "Es Racó d'es Pa",
+    category: "cafe",
+    kind: "Desayunos y mediodía",
+    area: "Sant Francesc",
+    text: "En la calle Sant Joan de Sant Francesc. Abre temprano y cierra a media tarde.",
+    query: "Es Racó d'es Pa, Sant Francesc, Formentera",
+  },
+  {
+    id: "el-gioviale",
+    name: "El Gioviale",
+    category: "comer",
+    kind: "Italiana",
+    area: "Sant Francesc",
+    text: "Cocina italiana en la calle Santa Maria de Sant Francesc. En invierno abre sobre todo a mediodía.",
+    query: "El Gioviale, Sant Francesc, Formentera",
+  },
+  {
+    id: "indiscret",
+    name: "Indiscret",
+    category: "comer",
+    kind: "Cocina española",
+    area: "Sant Francesc",
+    text: "En la calle Jaume I, a un paso de la plaza de Sant Francesc. Desayunos y comidas; cenas de jueves a sábado.",
+    query: "Indiscret, Sant Francesc, Formentera",
+  },
+
+  // Fuera de Sant Francesc, comprobado el 01-12-2026: horario de esta semana en Google Maps (Firecrawl) más una segunda fuente.
+  {
+    // Segunda fuente: Turismo de Formentera la incluye en su lista de restaurantes abiertos todo el año.
+    id: "can-forn",
+    name: "Can Forn",
+    category: "comer",
+    kind: "Cocina tradicional de Formentera",
+    area: "Sant Ferran",
+    text: "En la calle Major de Sant Ferran, con platos de siempre de la isla. En invierno, mediodía y cenas; cierra los domingos.",
+    query: "Restaurante Can Forn, Sant Ferran, Formentera",
+  },
+  {
+    // Segunda fuente: su web (escupina.com) da el mismo horario que Maps: todos los días de 13:00 a 22:30, cierra los miércoles.
+    id: "es-cupina",
+    name: "Es Cupinà",
+    category: "comer",
+    kind: "Mediterránea",
+    area: "Migjorn",
+    text: "Frente al mar, en la punta este de la playa de Migjorn, con terraza y vistas. Cierra los miércoles.",
+    query: "Es Cupinà, Formentera",
+  },
+  {
+    // Comprobado el 04-12-2026: Maps da de lunes a sábado de 7:00 a 20:30 (cierra el domingo) y su Instagram
+    // (@cafe28formentera_) dice «Abierto todo el año», con publicaciones del 1 de diciembre de 2026.
+    id: "cafe-formentera-28",
+    name: "Cafè de Formentera 28",
+    category: "cafe",
+    kind: "Desayunos y menú del día",
+    area: "Es Pujols",
+    text: "En la avenida Miramar de Es Pujols. Desayunos, menú del día y tapas; cierra los domingos.",
+    query: "Cafè de Formentera 28, Es Pujols, Formentera",
+  },
 ];
 
 export function priceLabel(p?: number) {

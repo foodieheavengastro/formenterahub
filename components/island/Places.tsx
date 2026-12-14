@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useMemo, useState } from "react";
 import { mapsRoute, mapsSearch } from "@/lib/island/beaches";
 import { PHOTOS } from "@/lib/island/photos";
-import { byOpenFirst, placeStatus, type OpenState } from "@/lib/island/opening";
+import { byOpenFirst, placeStatus, splitClosedForSeason, type OpenState } from "@/lib/island/opening";
 import { AREAS, PLACES, PLACE_CATEGORIES, isOffSeason, priceLabel, type PlaceCategory } from "@/lib/island/places";
 import { IconSearch } from "./icons";
 import { useIsland, useNow } from "./IslandProvider";
@@ -28,6 +28,7 @@ export function Places() {
   const [cat, setCat] = useState<PlaceCategory | "todo">("todo");
   const [area, setArea] = useState<string>("");
   const [q, setQ] = useState("");
+  const [showSeasonal, setShowSeasonal] = useState(false);
   const now = useNow(60_000);
   const offSeason = now ? isOffSeason(now) : false;
   const { hours } = useIsland();
@@ -43,6 +44,13 @@ export function Places() {
     // Primero los abiertos ahora; los cerrados, al final.
     return byOpenFirst(found, now, hours);
   }, [cat, area, q, now, hours]);
+
+  // En invierno, los cerrados por temporada se pliegan (en el móvil eran muchas tarjetas seguidas).
+  // Si se busca o se elige una zona, salen todos.
+  const searching = q.trim() !== "" || area !== "";
+  const { shown, closedForSeason } = useMemo(() => splitClosedForSeason(list, now, hours), [list, now, hours]);
+  const folded = !searching && !showSeasonal ? closedForSeason : [];
+  const visible = folded.length ? shown : list;
 
   return (
     <section id="sitios" aria-labelledby="sitios-titulo" className="scroll-mt-20 bg-mist py-16 md:py-24">
@@ -84,7 +92,7 @@ export function Places() {
 
         {offSeason && (
           <p className="mt-4 rounded-2xl bg-[#fdf1dd] px-4 py-3 text-[15px] text-[#7a4300]">
-            De noviembre a abril muchos sitios de temporada cierran. Te mostramos primero los que abren; confirma el horario en Google Maps antes de ir.
+            De noviembre a abril muchos sitios de temporada cierran. Te enseñamos los que abren; confirma el horario en Google Maps antes de ir.
           </p>
         )}
 
@@ -100,8 +108,10 @@ export function Places() {
 
           {list.length === 0 ? (
             <p className="card p-6 text-muted md:col-span-2">No hay sitios con esos filtros. Prueba con toda la isla.</p>
+          ) : visible.length === 0 ? (
+            <p className="card p-6 text-muted md:col-span-2">Ahora no abre ninguno de este tipo: todos son de temporada.</p>
           ) : (
-            list.map((p) => (
+            visible.map((p) => (
               <article key={p.id} className="card card-link flex flex-col p-5">
                 <div className="flex items-start justify-between gap-3">
                   <span className={`badge ${TINT[p.category]}`}>{PLACE_CATEGORIES.find((c) => c.id === p.category)?.name}</span>
@@ -138,6 +148,19 @@ export function Places() {
             ))
           )}
         </div>
+
+        {!searching && closedForSeason.length > 0 && (
+          <button
+            type="button"
+            aria-expanded={showSeasonal}
+            onClick={() => setShowSeasonal((v) => !v)}
+            className="btn btn-secondary mt-6 w-full sm:w-auto"
+          >
+            {showSeasonal
+              ? "Ocultar los sitios de temporada"
+              : `Ver también ${closedForSeason.length} ${closedForSeason.length === 1 ? "sitio" : "sitios"} de temporada (cerrados ahora)`}
+          </button>
+        )}
 
         <p className="mt-6 text-[15px] text-muted">
           Precio por persona, orientativo: € hasta 20, €€ de 20 a 40, €€€ de 40 a 70, €€€€ más de 70. ¿Tienes un negocio?{" "}
