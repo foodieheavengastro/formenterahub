@@ -20,12 +20,15 @@ export type IslandEvent = {
   source?: { name: string; url: string };
   /** Programa de este año de una fiesta fija (id de la fiesta): mientras no pasa, la fiesta genérica no sale. Debe caer el mismo día. */
   replaces?: string;
+  /** Último día (incluido) de una cita de varios días, con año. Una vez empezada sale en «Estos días» (`ongoingEvents`) hasta ese día. */
+  until?: EventDate;
 };
 
 /** Programa oficial del Consell. Comprobado el 29-11-2026 con Formentera Avui (28-11) y La Voz de Ibiza (20-11), el 30-11-2026
  *  y el 01-12-2026 directamente con el listado de agendaformentera.cat (de ahí salen las horas de Sant Francesc y las citas del 2, 10, 13, 15, 16, 18, 24 y 26 de diciembre).
  *  El 04-12-2026, otra vez con el listado: citas del 9, 10, 11 y 27 de diciembre, el mercado de segunda mano y las fichas oficiales de Fin de Año y Reyes.
- *  El 14-12-2026, listado y cartel de Navidad: exposición de Blai Bonet y película del 22. La cabalgata sigue sin horario («consultad el cartel» también en el cartel general). */
+ *  El 14-12-2026, listado y cartel de Navidad: exposición de Blai Bonet y película del 22. La cabalgata sigue sin horario («consultad el cartel» también en el cartel general).
+ *  El 14-12-2026 (2.ª sesión), con las fichas: fechas de fin del Mercat de Nadal (4102, 4104), la exposición colectiva (4077) y el Diverespai (4105). */
 export const CONSELL_AGENDA = { name: "Agenda Formentera (Consell)", url: "http://www.agendaformentera.cat/" };
 const CONSELL_LISTADO = { name: "Agenda Formentera (Consell)", url: "https://www.agendaformentera.cat/listado-eventos.php?lang=es" };
 const consellFicha = (id: number) => ({ name: "Agenda Formentera (Consell)", url: `https://www.agendaformentera.cat/evento.php?id_evento=${id}` });
@@ -145,14 +148,28 @@ export const EVENTS: readonly IslandEvent[] = [
     source: CONSELL_LISTADO,
   },
   {
+    // Corregido el 14-12-2026 con la ficha: sigue hasta el 15 de enero y cierra domingos y lunes por la mañana.
     id: "nadal-2026-expo",
     name: "Exposición colectiva de Navidad",
     kind: "evento",
     place: "Sala d'Exposicions Ajuntament Vell, Sant Francesc",
     date: { month: 12, day: 9, year: 2026 },
+    until: { month: 1, day: 15, year: 2027 },
     time: "19:00 inauguración",
-    text: "Exposición colectiva de artistas de la isla. Después de la inauguración, abre cada día desde las 11:00 durante las fiestas.",
+    text: "Obras de artistas de la isla. Hasta el 15 de enero, de 11:00 a 14:00 y de 18:00 a 20:00; los domingos y los lunes por la mañana, cerrada.",
     source: consellFicha(4077),
+  },
+  {
+    // Fichas 4102 y 4104 del Consell, comprobadas el 14-12-2026.
+    id: "nadal-2026-mercat",
+    name: "Mercat de Nadal y Mininadal",
+    kind: "evento",
+    place: "Plaza de la Constitució, Sant Francesc",
+    date: { month: 12, day: 2, year: 2026 },
+    until: { month: 1, day: 10, year: 2027 },
+    time: "Cada tarde desde las 17:00",
+    text: "Cada tarde desde las 17:00: puestos y conciertos en la plaza, y el Mininadal para los niños (este, hasta el 4 de enero).",
+    source: consellFicha(4102),
   },
   {
     id: "nadal-2026-taller",
@@ -240,7 +257,8 @@ export const EVENTS: readonly IslandEvent[] = [
     name: "Exposición itinerante de Blai Bonet",
     kind: "evento",
     place: "Biblioteca Marià Villangómez, Sant Francesc",
-    date: { month: 12, day: 18, year: 2026 },
+    date: { month: 12, day: 7, year: 2026 },
+    until: { month: 12, day: 18, year: 2026 },
     time: "Hasta el viernes 18 · de lunes a viernes, 9:00–14:00 y 16:00–20:00",
     text: "Exposición itinerante sobre el poeta mallorquín Blai Bonet. Se puede visitar cualquier día laborable hasta el 18 de diciembre.",
     source: consellFicha(4115),
@@ -263,8 +281,8 @@ export const EVENTS: readonly IslandEvent[] = [
     place: "Centre Antoni Tur «Gabrielet»",
     date: { month: 12, day: 22, year: 2026 },
     time: "16:00",
-    text: "El postre de Navidad de las Pitiusas, con la Associació Gastronòmica Es Forn.",
-    source: NADAL_2026,
+    text: "El postre de Navidad de las Pitiusas, con la Associació Gastronòmica Es Forn. No hace falta inscribirse.",
+    source: consellFicha(4095),
   },
   {
     id: "nadal-2026-maitines",
@@ -292,6 +310,7 @@ export const EVENTS: readonly IslandEvent[] = [
     kind: "evento",
     place: "Mòdul esportiu, Sant Francesc",
     date: { month: 12, day: 27, year: 2026 },
+    until: { month: 1, day: 4, year: 2027 },
     time: "Del 27 de diciembre al 4 de enero",
     text: "Espacio de juegos para niños durante las vacaciones de Navidad. Los horarios están en el cartel del Consell.",
     source: consellFicha(4105),
@@ -340,6 +359,15 @@ export function upcomingEvents(now: Date | null, extra: readonly IslandEvent[] =
   return list
     .filter(({ e }) => !replaced.has(e.id))
     .sort((a, b) => (a.days ?? 0) - (b.days ?? 0) || order(a.e.date!) - order(b.e.date!));
+}
+
+/** Citas de varios días ya empezadas que aún no han acabado («Estos días»), de la que acaba antes a la que acaba después.
+ *  Sin `now` (antes de hidratar y sin día del servidor) no hay ninguna: no se sabe cuáles siguen. */
+export function ongoingEvents(now: Date | null, extra: readonly IslandEvent[] = []) {
+  if (!now) return [];
+  return [...EVENTS, ...extra]
+    .filter((e) => e.date && e.until && daysUntil(e.date, now) < 0 && daysUntil(e.until, now) >= 0)
+    .sort((a, b) => order(a.until!) - order(b.until!));
 }
 
 /** Día de hoy en Formentera (YYYY-MM-DD), aunque el servidor esté en UTC. */

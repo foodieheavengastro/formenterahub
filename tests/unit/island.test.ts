@@ -234,7 +234,7 @@ describe("horarios: abierto ahora", () => {
   });
 });
 
-import { EVENTS, dayFromISO, daysUntil, formatLongDay, fromSubmission, madridDay, parseCommunityEvents, upcomingEvents } from "@/lib/island/events";
+import { EVENTS, dayFromISO, daysUntil, formatLongDay, fromSubmission, madridDay, ongoingEvents, parseCommunityEvents, upcomingEvents } from "@/lib/island/events";
 
 describe("agenda", () => {
   it("las fiestas de cada año vuelven al año siguiente", () => {
@@ -292,7 +292,8 @@ describe("agenda", () => {
   it("revisión del 14-12-2026 con el listado del Consell: Blai Bonet y película de Navidad", () => {
     const byId = (id: string) => EVENTS.find((e) => e.id === id);
     // La expo abre de lunes a viernes hasta el 20 (domingo): el último día que se puede ver es el viernes 18.
-    expect(byId("expo-blai-bonet-2026")?.date).toEqual({ year: 2026, month: 12, day: 18 });
+    // Desde la 2.ª sesión del 14-12 es una cita de varios días (del 7 al 18) que sale en «Estos días».
+    expect(byId("expo-blai-bonet-2026")?.until).toEqual({ year: 2026, month: 12, day: 18 });
     expect(byId("expo-blai-bonet-2026")?.place).toMatch(/Biblioteca Marià Villangómez/);
     expect(byId("expo-blai-bonet-2026")?.source?.url).toMatch(/id_evento=4115/);
     expect(byId("nadal-2026-pelicula")?.date).toEqual({ year: 2026, month: 12, day: 22 });
@@ -325,6 +326,62 @@ describe("agenda", () => {
   });
   it("los nombres de las citas caben en una tarjeta del móvil", () => {
     for (const e of EVENTS.filter((x) => x.date)) expect(e.name.length, e.name).toBeLessThanOrEqual(40);
+  });
+});
+
+describe("agenda: citas de varios días («Estos días»)", () => {
+  const byId = (id: string) => EVENTS.find((e) => e.id === id);
+  it("revisión del 14-12-2026 con el cartel del Consell: el Mercat de Nadal dura hasta el 10 de enero", () => {
+    const m = byId("nadal-2026-mercat");
+    expect(m?.date).toEqual({ year: 2026, month: 12, day: 2 });
+    expect(m?.until).toEqual({ year: 2027, month: 1, day: 10 });
+    expect(m?.source?.url).toMatch(/id_evento=4102/);
+  });
+  it("la exposición colectiva sigue hasta el 15 de enero y no abre «cada día»", () => {
+    const x = byId("nadal-2026-expo");
+    expect(x?.until).toEqual({ year: 2027, month: 1, day: 15 });
+    expect(x?.text).not.toMatch(/cada día/);
+    expect(x?.text).toMatch(/domingos/);
+  });
+  it("Blai Bonet dura del 7 al 18 (solo abre de lunes a viernes) y la película del Casal es el 22", () => {
+    expect(byId("expo-blai-bonet-2026")?.date).toEqual({ year: 2026, month: 12, day: 7 });
+    expect(byId("expo-blai-bonet-2026")?.until).toEqual({ year: 2026, month: 12, day: 18 });
+    expect(byId("expo-blai-bonet-2026")?.source?.url).toMatch(/id_evento=4115/);
+    expect(byId("nadal-2026-pelicula")?.date).toEqual({ year: 2026, month: 12, day: 22 });
+    expect(byId("nadal-2026-diverespai")?.until).toEqual({ year: 2027, month: 1, day: 4 });
+  });
+  it("cada «hasta» es de un año concreto y no acaba antes de empezar", () => {
+    for (const e of EVENTS.filter((x) => x.until)) {
+      expect(e.date?.year, e.id).toBeDefined();
+      expect(daysUntil(e.until!, new Date(e.date!.year!, e.date!.month - 1, e.date!.day)), e.id).toBeGreaterThan(0);
+    }
+  });
+  it("una vez empezada, sale en «Estos días» hasta su último día, no en la lista por fechas", () => {
+    const d = new Date(2026, 11, 14);
+    expect(ongoingEvents(d).map((x) => x.id)).toEqual(expect.arrayContaining(["nadal-2026-mercat", "nadal-2026-expo", "expo-blai-bonet-2026"]));
+    expect(upcomingEvents(d).map((x) => x.e.id)).not.toContain("nadal-2026-mercat");
+  });
+  it("antes de empezar sale en la lista por fechas y no en «Estos días»", () => {
+    const d = new Date(2026, 11, 20);
+    expect(upcomingEvents(d).map((x) => x.e.id)).toContain("nadal-2026-diverespai");
+    expect(ongoingEvents(d).map((x) => x.id)).not.toContain("nadal-2026-diverespai");
+    // El primer día sale en la lista como «Hoy»; desde el día siguiente, en «Estos días».
+    expect(upcomingEvents(new Date(2026, 11, 27)).find((x) => x.e.id === "nadal-2026-diverespai")?.days).toBe(0);
+    expect(ongoingEvents(new Date(2026, 11, 27)).map((x) => x.id)).not.toContain("nadal-2026-diverespai");
+    expect(ongoingEvents(new Date(2026, 11, 28)).map((x) => x.id)).toContain("nadal-2026-diverespai");
+  });
+  it("el último día todavía sale; al día siguiente ya no", () => {
+    expect(ongoingEvents(new Date(2026, 11, 18)).map((x) => x.id)).toContain("expo-blai-bonet-2026");
+    expect(ongoingEvents(new Date(2026, 11, 19)).map((x) => x.id)).not.toContain("expo-blai-bonet-2026");
+    expect(ongoingEvents(new Date(2027, 0, 16)).some((x) => x.id.startsWith("nadal-2026"))).toBe(false);
+  });
+  it("las que acaban antes salen primero", () => {
+    const ids = ongoingEvents(new Date(2026, 11, 14)).map((x) => x.id);
+    expect(ids.indexOf("expo-blai-bonet-2026")).toBeLessThan(ids.indexOf("nadal-2026-mercat"));
+    expect(ids.indexOf("nadal-2026-mercat")).toBeLessThan(ids.indexOf("nadal-2026-expo"));
+  });
+  it("sin fecha (antes de hidratar y sin día del servidor) no enseña nada", () => {
+    expect(ongoingEvents(null)).toEqual([]);
   });
 });
 
