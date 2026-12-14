@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ACTIVITIES } from "@/lib/island/activities";
 import { mapsRoute, mapsSearch } from "@/lib/island/beaches";
-import { dayFromISO, formatLongDay, upcomingEvents } from "@/lib/island/events";
+import { dayFromISO, formatLongDay, ongoingEvents, upcomingEvents } from "@/lib/island/events";
 import { small, type Photo } from "@/lib/island/photos";
 import { byOpenFirst, placeStatus } from "@/lib/island/opening";
 import { PLACES } from "@/lib/island/places";
@@ -26,6 +26,8 @@ function AgendaCard({ today }: { today?: string }) {
   const next = upcomingEvents(ref, communityEvents)
     .map(({ e, days }) => ({ e, days: now ? days : null }))
     .slice(0, 3);
+  // Citas de varios días que siguen abiertas (Mercat de Nadal, exposiciones…): las dos que acaban antes.
+  const ongoing = ongoingEvents(ref, communityEvents).slice(0, 2);
   const month = ref?.getMonth() ?? 0;
   const marketsOpen = month >= 4 && month <= 9;
   return (
@@ -47,6 +49,14 @@ function AgendaCard({ today }: { today?: string }) {
             </span>
           </li>
         ))}
+        {ongoing.length > 0 && (
+          <li className="rounded-2xl bg-ocean-soft px-3 py-2 text-[14px]">
+            <span className="font-semibold">Estos días:</span>{" "}
+            <span className="text-muted" suppressHydrationWarning>
+              {ongoing.map((e) => `${e.name} (hasta el ${e.until!.day} ${MONTHS[e.until!.month - 1]})`).join(" · ")}
+            </span>
+          </li>
+        )}
         <li className="rounded-2xl bg-mist px-3 py-2 text-[14px]">
           <span className="font-semibold">Mercado de La Mola:</span>{" "}
           <span className="text-muted" suppressHydrationWarning>

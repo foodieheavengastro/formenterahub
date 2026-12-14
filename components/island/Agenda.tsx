@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { CONSELL_AGENDA, EVENTS, dayFromISO, formatDay, upcomingEvents, type IslandEvent } from "@/lib/island/events";
+import { useId } from "react";
+import { CONSELL_AGENDA, EVENTS, dayFromISO, formatDay, ongoingEvents, upcomingEvents, type IslandEvent } from "@/lib/island/events";
 import { useNow } from "./IslandProvider";
 import { Arrow, SectionHead, wrap } from "./ui";
 
@@ -16,7 +17,11 @@ function when(days: number) {
  *  Hasta entonces las fechas salen sin «en N días», que podría estar desfasado. */
 export function Agenda({ extra = [], today }: { extra?: IslandEvent[]; today?: string }) {
   const now = useNow(3_600_000);
-  const list = upcomingEvents(now ?? (today ? dayFromISO(today) : null), extra);
+  const ref = now ?? (today ? dayFromISO(today) : null);
+  const list = upcomingEvents(ref, extra);
+  // Citas de varios días ya empezadas (Mercat de Nadal, exposiciones…): van aparte para no ocupar cada día «Próximo evento».
+  const ongoing = ongoingEvents(ref, extra);
+  const ongoingId = useId();
   const [next, ...more] = now ? list : list.map((x) => ({ ...x, days: null }));
   const rest = more.slice(0, 6);
   const markets = EVENTS.filter((e) => e.recurring);
@@ -65,6 +70,25 @@ export function Agenda({ extra = [], today }: { extra?: IslandEvent[]; today?: s
             </div>
           )}
 
+          <div className="grid content-start gap-5">
+          {ongoing.length > 0 && (
+            <section aria-labelledby={ongoingId} className="rounded-[24px] bg-white/[0.06] p-5">
+              <p id={ongoingId} className="badge bg-white/15 text-white">
+                Estos días
+              </p>
+              <ul className="mt-3 grid gap-3">
+                {ongoing.map((e) => (
+                  <li key={e.id} className="border-t border-white/10 pt-3 first:border-0 first:pt-0">
+                    <h3 className="text-[18px] leading-snug">{e.name}</h3>
+                    <p className="text-[14px] font-semibold text-white/85" suppressHydrationWarning>
+                      Hasta el {formatDay(e.until!)} · {e.place}
+                    </p>
+                    <p className="mt-1 text-[14px] text-white/70">{e.text}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <ul className="grid gap-5">
             {markets.map((m) => (
               <li key={m.id} className="grid overflow-hidden rounded-[24px] bg-white/[0.06] sm:grid-cols-[180px_1fr]">
@@ -89,6 +113,7 @@ export function Agenda({ extra = [], today }: { extra?: IslandEvent[]; today?: s
               </Link>
             </li>
           </ul>
+          </div>
         </div>
       </div>
     </section>

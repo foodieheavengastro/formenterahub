@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { dayFromISO, madridDay, upcomingEvents } from '../../lib/island/events';
+import { dayFromISO, madridDay, ongoingEvents, upcomingEvents } from '../../lib/island/events';
 
 test('portada muestra los 3 botones y enlaza bien', async ({ page }) => {
   await page.goto('/');
@@ -194,4 +194,36 @@ test('en el móvil, los nombres de «Próximos eventos» se leen enteros (sin co
     const cut = await el.evaluate((n) => n.scrollWidth > n.clientWidth + 1);
     expect(cut, await el.innerText()).toBe(false);
   }
+});
+
+test('las citas de varios días ya empezadas salen en «Estos días» con su último día', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-18T11:00:00Z'));
+  await page.goto('/#agenda');
+  const now = page.locator('section#agenda').getByRole('region', { name: 'Estos días' });
+  await expect(now.getByText('Mercat de Nadal y Mininadal')).toBeVisible();
+  await expect(now.getByText(/Hasta el 10 de enero/)).toBeVisible();
+  // El 18 es el último día de Blai Bonet (abre de lunes a viernes): todavía sale, y la primera que acaba va primero.
+  await expect(now.getByRole('heading', { level: 3 }).first()).toHaveText('Exposición itinerante de Blai Bonet');
+  // Ya empezada, no ocupa el hueco de «Próximo evento».
+  await expect(page.locator('section#agenda').getByText(/^Próxim[ao] (fiesta|evento) · /)).toHaveCount(1);
+  await expect(page.locator('section#agenda h3').filter({ hasText: 'Mercat de Nadal' })).toHaveCount(1);
+  // También en el panel de la portada y en el asistente.
+  await expect(page.locator('section#hoy li').filter({ hasText: 'Estos días:' })).toContainText('Exposición itinerante de Blai Bonet (hasta el 18 dic)');
+  await page.locator('#servicios').scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: '¿Qué quieres hacer hoy?', exact: true }).click();
+  const chat = page.getByRole('dialog', { name: 'Asistente de FormenteraHub' });
+  await chat.getByLabel('Tu pregunta').fill('¿qué hay esta semana?');
+  await chat.getByRole('button', { name: 'Enviar pregunta' }).click();
+  await expect(chat).toContainText('Mercat de Nadal y Mininadal');
+});
+
+test('sin JavaScript, «Estos días» ya sale con lo que sigue abierto hoy', async ({ browser }) => {
+  const ongoing = ongoingEvents(dayFromISO(madridDay(new Date())));
+  test.skip(ongoing.length === 0, 'Hoy no hay citas de varios días en curso');
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  const now = page.locator('section#agenda').getByRole('region', { name: 'Estos días' }).first();
+  for (const e of ongoing) await expect(now).toContainText(e.name);
+  await ctx.close();
 });

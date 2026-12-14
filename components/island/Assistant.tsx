@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ACTIVITIES } from "@/lib/island/activities";
 import { BEACHES, SUNSET_SPOTS, mapsRoute, mapsSearch } from "@/lib/island/beaches";
-import { formatDay, upcomingEvents } from "@/lib/island/events";
+import { formatDay, ongoingEvents, upcomingEvents } from "@/lib/island/events";
 import { byOpenFirst, placeStatus } from "@/lib/island/opening";
 import { PLACES, isOffSeason, priceLabel } from "@/lib/island/places";
 import { detectIntent, planDay, type Intent } from "@/lib/island/planner";
@@ -261,6 +261,7 @@ export function Assistant() {
           const next = upcomingEvents(now, communityEvents)
             .map(({ e, days }) => ({ e, d: days ?? 0 }))
             .slice(0, 3);
+          const ongoing = ongoingEvents(now, communityEvents);
           return (
             <div>
               <p>Lo próximo en la isla:</p>
@@ -274,6 +275,11 @@ export function Assistant() {
                   </li>
                 ))}
               </ul>
+              {ongoing.length > 0 && (
+                <p className="mt-2 text-[14px]">
+                  Y estos días: {ongoing.map((e) => `${e.name} (hasta el ${formatDay(e.until!)})`).join(", ")}.
+                </p>
+              )}
               <a href="#agenda" className="link !min-h-9 text-[14px]">
                 Ver la agenda <Arrow />
               </a>
