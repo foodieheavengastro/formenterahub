@@ -5,7 +5,7 @@ import { PLACES } from "./places";
 
 /**
  * Horarios reales desde Google Places (API nueva). Necesita GOOGLE_PLACES_API_KEY.
- * Se piden una vez al día (10 sitios ≈ 300 consultas al mes, dentro del cupo gratuito);
+ * Se piden una vez al día (17 sitios ≈ 510 consultas al mes, dentro del cupo gratuito);
  * el «abierto ahora» se calcula en el navegador con esos horarios.
  * Sin clave devuelve {} y la web ordena solo por temporada.
  */
