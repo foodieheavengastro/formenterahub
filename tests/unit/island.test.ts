@@ -289,6 +289,16 @@ describe("agenda", () => {
     expect(byId("nadal-2026-contacontes")?.place).toMatch(/Sant Ferran/);
     expect(byId("nadal-2026-diverespai")?.date).toEqual({ year: 2026, month: 12, day: 27 });
   });
+  it("revisión del 14-12-2026 con el listado del Consell: Blai Bonet y película de Navidad", () => {
+    const byId = (id: string) => EVENTS.find((e) => e.id === id);
+    // La expo abre de lunes a viernes hasta el 20 (domingo): el último día que se puede ver es el viernes 18.
+    expect(byId("expo-blai-bonet-2026")?.date).toEqual({ year: 2026, month: 12, day: 18 });
+    expect(byId("expo-blai-bonet-2026")?.place).toMatch(/Biblioteca Marià Villangómez/);
+    expect(byId("expo-blai-bonet-2026")?.source?.url).toMatch(/id_evento=4115/);
+    expect(byId("nadal-2026-pelicula")?.date).toEqual({ year: 2026, month: 12, day: 22 });
+    expect(byId("nadal-2026-pelicula")?.time).toBe("18:30");
+    expect(byId("nadal-2026-pelicula")?.source?.url).toMatch(/id_evento=4096/);
+  });
   it("Fin de Año y Reyes citan su ficha del Consell, no solo la prensa", () => {
     const byId = (id: string) => EVENTS.find((e) => e.id === id);
     expect(byId("nadal-2026-cap-any")?.source?.url).toMatch(/agendaformentera\.cat\/evento\.php\?id_evento=4099/);
