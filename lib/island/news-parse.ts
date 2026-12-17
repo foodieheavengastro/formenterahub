@@ -34,7 +34,20 @@ function tag(block: string, name: string) {
   return m ? m[1].trim() : "";
 }
 
-const EVENT = /fiesta|festes|concierto|concert|mercad|festival|feria|fira|agenda|exposici|navidad|nadal|encendido|programa|actuaci|carrera|cursa|teatro|cine|taller|celebra|procesi|jornada/i;
+// Palabras que casi siempre son una cita (palabras enteras, sin tildes: ver `isEvent`).
+const EVENT =
+  /\b(fiestas?|festes|conciertos?|concerts?|mercadillos?|mercat|mercado (navideno|de navidad|artesanal|de artesania)|festival|feria|fira|exposicion(es)?|exposicio|encendido|encesa|teatro|teatre|cine|cinema|taller(es)?|procesion|processo|cabalgata|cavalcada|papa noel|pare noel|belen viviente|cuentacuentos|contacontes|carrera|cursa)\b/;
+// Palabras que por sí solas no bastan («143 jornadas de pesca», «el tiempo en Navidad»): hacen falta dos distintas.
+const MAYBE = [/\b(navidad|nadal|naviden[oa]s?)\b/, /\bprogramas?\b/, /\bagenda\b/, /\bjornad(a|as)\b/, /\b(celebra|celebran|celebracion|celebrara)\b/];
+
+/** ¿Habla de una cita a la que se puede ir? Sin tildes y por palabras enteras: «programadas» no es «programa». */
+function isEvent(text: string) {
+  const t = text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "");
+  return EVENT.test(t) || MAYBE.filter((re) => re.test(t)).length >= 2;
+}
 
 /** Recorta en la última palabra completa. */
 export function excerpt(text: string, max = 180) {
@@ -59,7 +72,7 @@ export function parseRss(xml: string, source: string): NewsItem[] {
         link,
         date: date.toISOString(),
         source,
-        kind: EVENT.test(`${title} ${summary}`) ? "evento" : "noticia",
+        kind: isEvent(`${title} ${summary}`) ? "evento" : "noticia",
       } satisfies NewsItem;
     })
     .filter((x): x is NewsItem => x !== null);

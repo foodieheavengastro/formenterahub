@@ -154,6 +154,26 @@ describe("noticias", () => {
     expect(dedupe([...a, ...b])).toHaveLength(2);
   });
 
+  // Titulares reales de los feeds del 15-12-2026.
+  const kindOf = (title: string, summary = "") =>
+    parseRss(`<rss><item><title>${title}</title><link>https://medio.example/x</link><pubDate>Tue, 15 Dec 2026 08:00:00 +0000</pubDate><description>${summary}</description></item></rss>`, "Medio")[0].kind;
+
+  it("no marca como evento una noticia por llevar «jornadas», «programadas» o «Navidad» sueltas", () => {
+    expect(kindOf("Ibiza y Formentera, pendientes de Bruselas ante un nuevo recorte de los días de pesca", "El Govern defenderá mantener las 143 jornadas anuales de media de la flota de arrastre")).toBe("noticia");
+    expect(kindOf("El Hospital de Formentera sigue sin poder recuperar las operaciones programadas", "Los últimos análisis ambientales de la antesala del quirófano")).toBe("noticia");
+    expect(kindOf("Aemet adelanta cómo será el invierno en Ibiza y Formentera y qué tiempo hará durante la Navidad")).toBe("noticia");
+    expect(kindOf("El mercado de la vivienda se encarece en Formentera")).toBe("noticia");
+  });
+
+  it("sí marca como evento lo que es una cita, en castellano o en catalán", () => {
+    expect(kindOf("Formentera recibirá la visita de Papá Noel este jueves 17 de diciembre", "Una jornada especial para las familias con motivo de las fiestas de Navidad")).toBe("evento");
+    expect(kindOf("«Entre dos aguas», cuarenta artistas en la Exposición colectiva de Nadal")).toBe("evento");
+    expect(kindOf("La Cabalgata de Reyes recorrerá la isla el 5 de enero")).toBe("evento");
+    expect(kindOf("El Consell presenta el programa de Navidad")).toBe("evento");
+    expect(kindOf("El Dia Europeu de les Llengües, amb un concert de la Simfònica")).toBe("evento");
+    expect(kindOf("Abre el Mercado Navideño en la plaza de la Constitució")).toBe("evento");
+  });
+
   it("recorta resúmenes largos por palabra", () => {
     expect(excerpt("palabra ".repeat(60), 50).endsWith("…")).toBe(true);
   });
@@ -216,11 +236,35 @@ describe("horarios: abierto ahora", () => {
     expect(splitClosedForSeason(PLACES, null, {}).closedForSeason).toEqual([]);
   });
 
-  it("si el horario real dice que un sitio de temporada abre, no se pliega", () => {
-    const winter = new Date("2026-12-01T12:30:00Z"); // martes, 13:30 en Madrid
-    const periods = [{ open: { day: 2, hour: 12, minute: 0 }, close: { day: 2, hour: 16, minute: 0 } }];
-    const { shown } = splitClosedForSeason(PLACES, winter, { "juan-y-andrea": { periods } });
-    expect(shown.map((p) => p.id)).toContain("juan-y-andrea");
+  it("en invierno no se fía del horario de Google de un sitio de temporada (suele ser el de verano)", () => {
+    // Visto en la web publicada el 17-12-2026: «Juan y Andrea · abre hoy a las 13:00», con el chiringuito de temporada.
+    const winter = new Date("2026-12-17T12:30:00Z"); // 13:30 en Madrid: según Google, abierto
+    const juan = PLACES.find((p) => p.id === "juan-y-andrea")!;
+    const st = placeStatus(juan, winter, { periods });
+    expect(st.state).toBe("closed");
+    expect(st.label).toBe("Suele cerrar en invierno · llama antes");
+    expect(splitClosedForSeason(PLACES, winter, { "juan-y-andrea": { periods } }).closedForSeason.map((p) => p.id)).toContain("juan-y-andrea");
+  });
+
+  it("desde abril el horario de Google vuelve a contar para los sitios de temporada", () => {
+    const juan = PLACES.find((p) => p.id === "juan-y-andrea")!;
+    const april = new Date("2027-04-15T11:30:00Z"); // 13:30 en Madrid
+    expect(placeStatus(juan, april, { periods }).label).toBe("Abierto ahora · cierra a las 16:00");
+    expect(splitClosedForSeason(PLACES, april, { "juan-y-andrea": { periods } }).shown.map((p) => p.id)).toContain("juan-y-andrea");
+    // Y en noviembre deja de contar.
+    expect(placeStatus(juan, new Date("2026-11-15T12:30:00Z"), { periods }).state).toBe("closed");
+  });
+
+  it("un cierre que dice Google manda siempre, también en invierno", () => {
+    const juan = PLACES.find((p) => p.id === "juan-y-andrea")!;
+    expect(placeStatus(juan, new Date("2026-12-17T12:30:00Z"), { periods, status: "CLOSED_TEMPORARILY" }).label).toBe("Cerrado temporalmente");
+  });
+
+  it("Blue Bar abre en invierno y Can Rafalet es de temporada (comprobado el 17-12-2026)", () => {
+    const winter = new Date("2026-12-17T12:30:00Z");
+    const { shown, closedForSeason } = splitClosedForSeason(PLACES, winter, {});
+    expect(shown.map((p) => p.id)).toContain("blue-bar");
+    expect(closedForSeason.map((p) => p.id)).toContain("can-rafalet");
   });
 
   it("pone primero los abiertos y en invierno deja al final los de temporada", () => {
@@ -228,13 +272,13 @@ describe("horarios: abierto ahora", () => {
     const sorted = byOpenFirst(PLACES, winter, {});
     const firstClosed = sorted.findIndex((p) => placeStatus(p, winter, undefined).state === "closed");
     expect(sorted.slice(firstClosed).every((p) => p.seasonal)).toBe(true);
-    const withHours = byOpenFirst(PLACES, winter, { "juan-y-andrea": { periods } });
-    expect(withHours[0].id).toBe("juan-y-andrea");
+    const withHours = byOpenFirst(PLACES, winter, { "can-forn": { periods } });
+    expect(withHours[0].id).toBe("can-forn");
     expect(placeStatus(withHours[0], winter, { periods }).label).toBe("Abierto ahora · cierra a las 16:00");
   });
 });
 
-import { EVENTS, dayFromISO, daysUntil, formatLongDay, fromSubmission, madridDay, ongoingEvents, parseCommunityEvents, upcomingEvents } from "@/lib/island/events";
+import { EVENTS, dayFromISO, daysUntil, formatLongDay, fromSubmission, madridDay, nextSession, ongoingEvents, parseCommunityEvents, upcomingEvents } from "@/lib/island/events";
 
 describe("agenda", () => {
   it("las fiestas de cada año vuelven al año siguiente", () => {
@@ -382,6 +426,69 @@ describe("agenda: citas de varios días («Estos días»)", () => {
   });
   it("sin fecha (antes de hidratar y sin día del servidor) no enseña nada", () => {
     expect(ongoingEvents(null)).toEqual([]);
+  });
+});
+
+describe("agenda: actividades dentro de una cita de varios días", () => {
+  const byId = (id: string) => EVENTS.find((x) => x.id === id)!;
+  const iso = (d: { year?: number; month: number; day: number }) => `${d.year}-${d.month}-${d.day}`;
+
+  it("revisión del 15-12-2026 con los carteles del Consell: horarios del Mercat y del Diverespai", () => {
+    const mercat = byId("nadal-2026-mercat");
+    expect(mercat.name).toBe("Mercat de Nadal");
+    expect(mercat.text).toContain("10:30 a 13:30");
+    expect(mercat.text).not.toMatch(/cada tarde/i);
+    const dive = byId("nadal-2026-diverespai");
+    expect(dive.time).toBe("10:30–13:30 y 16:00–20:00");
+    expect(dive.text).toMatch(/31 de diciembre.*mañana/);
+    expect(dive.text).toMatch(/1 de enero.*cerrado/);
+  });
+
+  it("el Mininadal va aparte: acaba el 4 de enero, antes que el Mercat", () => {
+    const mini = byId("nadal-2026-mininadal");
+    expect(mini.until).toEqual({ month: 1, day: 4, year: 2027 });
+    expect(mini.source?.url).toMatch(/id_evento=4104/);
+    expect(ongoingEvents(new Date(2027, 0, 5)).map((x) => x.id)).not.toContain("nadal-2026-mininadal");
+    expect(ongoingEvents(new Date(2027, 0, 5)).map((x) => x.id)).toContain("nadal-2026-mercat");
+  });
+
+  it("enseña la actividad de hoy o, si hoy no hay, la siguiente; al acabar, ninguna", () => {
+    const mini = byId("nadal-2026-mininadal");
+    expect(iso(nextSession(mini, new Date(2026, 11, 15))!.date)).toBe("2026-12-15");
+    expect(iso(nextSession(mini, new Date(2026, 11, 16))!.date)).toBe("2026-12-19");
+    expect(iso(nextSession(mini, new Date(2026, 11, 30))!.date)).toBe("2027-1-2");
+    expect(nextSession(mini, new Date(2027, 0, 5))).toBeNull();
+    expect(nextSession(byId("nadal-2026-mercat"), new Date(2026, 11, 15))).toBeNull();
+    expect(nextSession(mini, null)).toBeNull();
+  });
+
+  it("el cine del fin de semana sale con sus dos sesiones", () => {
+    const cine = byId("cine-2026-12-18");
+    expect(cine.sessions?.map((x) => `${x.date.day} ${x.time}`)).toEqual(["18 21:00", "20 20:00"]);
+    expect(upcomingEvents(new Date(2026, 11, 18)).map(({ e }) => e.id)).toContain("cine-2026-12-18");
+    expect(ongoingEvents(new Date(2026, 11, 21)).map((x) => x.id)).not.toContain("cine-2026-12-18");
+  });
+
+  it("el mismo día, el belén de la tarde sale antes que el cine de la noche", () => {
+    const ids = upcomingEvents(new Date(2026, 11, 18)).map(({ e }) => e.id);
+    expect(ids.indexOf("nadal-2026-betlem")).toBeLessThan(ids.indexOf("cine-2026-12-18"));
+  });
+
+  it("el concierto del Taller de Veus del 18 de diciembre sale como cancelado, no como cita", () => {
+    // Ficha 4094 del Consell, leída el 17-12-2026: «CANCELADO».
+    const betlem = byId("nadal-2026-betlem");
+    expect(betlem.time).toBe("16:30 belén · 18:30 Ritme d'Illa");
+    expect(betlem.text).toMatch(/Taller de Veus[^.]*cancelado/);
+  });
+
+  it("las actividades van en orden y dentro de las fechas de su cita", () => {
+    for (const e of EVENTS.filter((x) => x.sessions)) {
+      const n = (d: { year?: number; month: number; day: number }) => d.year! * 10000 + d.month * 100 + d.day;
+      const days = e.sessions!.map((x) => n(x.date));
+      expect([...days].sort((a, b) => a - b), e.id).toEqual(days);
+      expect(days[0], e.id).toBeGreaterThanOrEqual(n(e.date!));
+      expect(days.at(-1), e.id).toBeLessThanOrEqual(n(e.until!));
+    }
   });
 });
 

@@ -1,5 +1,5 @@
 // ¿Está abierto ahora? Horarios con el formato de Google Places (día 0 = domingo), en hora de Madrid.
-import { isOffSeason, type Place } from "./places";
+import { isOffSeason, isWinterClosure, type Place } from "./places";
 
 type Point = { day: number; hour: number; minute: number };
 export type Period = { open: Point; close?: Point };
@@ -49,10 +49,12 @@ function when(at: number, now: number) {
   return `${prefix} a las ${hhmm(at)}`;
 }
 
-/** Estado de un sitio ahora: con horario real si lo hay; si no, por temporada. */
+/** Estado de un sitio ahora: con horario real si lo hay; si no, por temporada.
+ *  En invierno no se usa el horario de Google de los sitios de temporada: suele ser el de verano (ver `isWinterClosure`). */
 export function placeStatus(place: Place, date: Date, hours?: PlaceHours): OpenStatus {
   if (hours?.status === "CLOSED_PERMANENTLY") return { state: "closed", label: "Cerrado definitivamente" };
   if (hours?.status === "CLOSED_TEMPORARILY") return { state: "closed", label: "Cerrado temporalmente" };
+  if (hours?.periods.length && place.seasonal && isWinterClosure(date)) return { state: "closed", label: "Suele cerrar en invierno · llama antes" };
   if (hours?.periods.length) {
     const now = madridMinute(date);
     const { open, at } = openInfo(hours.periods, now);
@@ -75,14 +77,14 @@ export function byOpenFirst<T extends Place>(places: readonly T[], date: Date | 
 }
 
 /**
- * En temporada baja separa los sitios «cerrados por temporada» (de temporada y sin horario real de Google)
- * para plegarlos en la lista. Con horario real manda el horario. Sin fecha (antes de hidratar) o en verano no separa nada.
+ * En temporada baja separa los sitios de temporada para plegarlos en la lista. En abril, con horario real manda el horario;
+ * de noviembre a marzo se pliegan siempre (ver `isWinterClosure`). Sin fecha (antes de hidratar) o en verano no separa nada.
  */
 export function splitClosedForSeason<T extends Place>(places: readonly T[], date: Date | null, hours: HoursMap) {
   const shown: T[] = [];
   const closedForSeason: T[] = [];
   for (const p of places) {
-    const folded = date !== null && p.seasonal && isOffSeason(date) && !hours[p.id]?.periods.length;
+    const folded = date !== null && p.seasonal && isOffSeason(date) && (isWinterClosure(date) || !hours[p.id]?.periods.length);
     (folded ? closedForSeason : shown).push(p);
   }
   return { shown, closedForSeason };

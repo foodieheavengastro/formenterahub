@@ -22,13 +22,19 @@ export type IslandEvent = {
   replaces?: string;
   /** Último día (incluido) de una cita de varios días, con año. Una vez empezada sale en «Estos días» (`ongoingEvents`) hasta ese día. */
   until?: EventDate;
+  /** Actividades con día y hora dentro de una cita de varios días (talleres, sesiones…), en orden. La Agenda enseña la siguiente (`nextSession`). */
+  sessions?: readonly EventSession[];
 };
+
+export type EventSession = { date: EventDate; time: string; name: string };
 
 /** Programa oficial del Consell. Comprobado el 29-11-2026 con Formentera Avui (28-11) y La Voz de Ibiza (20-11), el 30-11-2026
  *  y el 01-12-2026 directamente con el listado de agendaformentera.cat (de ahí salen las horas de Sant Francesc y las citas del 2, 10, 13, 15, 16, 18, 24 y 26 de diciembre).
  *  El 04-12-2026, otra vez con el listado: citas del 9, 10, 11 y 27 de diciembre, el mercado de segunda mano y las fichas oficiales de Fin de Año y Reyes.
  *  El 14-12-2026, listado y cartel de Navidad: exposición de Blai Bonet y película del 22. La cabalgata sigue sin horario («consultad el cartel» también en el cartel general).
- *  El 14-12-2026 (2.ª sesión), con las fichas: fechas de fin del Mercat de Nadal (4102, 4104), la exposición colectiva (4077) y el Diverespai (4105). */
+ *  El 14-12-2026 (2.ª sesión), con las fichas: fechas de fin del Mercat de Nadal (4102, 4104), la exposición colectiva (4077) y el Diverespai (4105).
+ *  El 15-12-2026, leídos los carteles del Mercat (4102), el Mininadal (4104) y el Diverespai (4105): horarios de verdad y actividades de cada día. Cine del 18 y el 20 (4112).
+ *  El 17-12-2026, listado y fichas 4094, 4099, 4101 y 4105: cancelado el concierto del Taller de Veus del 18. La cabalgata sigue sin horario. */
 export const CONSELL_AGENDA = { name: "Agenda Formentera (Consell)", url: "http://www.agendaformentera.cat/" };
 const CONSELL_LISTADO = { name: "Agenda Formentera (Consell)", url: "https://www.agendaformentera.cat/listado-eventos.php?lang=es" };
 const consellFicha = (id: number) => ({ name: "Agenda Formentera (Consell)", url: `https://www.agendaformentera.cat/evento.php?id_evento=${id}` });
@@ -160,16 +166,39 @@ export const EVENTS: readonly IslandEvent[] = [
     source: consellFicha(4077),
   },
   {
-    // Fichas 4102 y 4104 del Consell, comprobadas el 14-12-2026.
+    // Horario del cartel oficial (ficha 4102), leído el 15-12-2026.
     id: "nadal-2026-mercat",
-    name: "Mercat de Nadal y Mininadal",
+    name: "Mercat de Nadal",
     kind: "evento",
     place: "Plaza de la Constitució, Sant Francesc",
     date: { month: 12, day: 2, year: 2026 },
     until: { month: 1, day: 10, year: 2027 },
-    time: "Cada tarde desde las 17:00",
-    text: "Cada tarde desde las 17:00: puestos y conciertos en la plaza, y el Mininadal para los niños (este, hasta el 4 de enero).",
+    time: "Tiendas 10:30–13:30 y 17:00–20:00 · comida 12:30–15:30 y desde las 18:30",
+    text: "Casetas de comercio: de 10:30 a 13:30 y de 17:00 a 20:00 (festivos, cerradas). Comida y bebida: de 12:30 a 15:30 y de 18:30 a 23:00; viernes, sábados y vísperas de festivo, hasta las 00:00.",
     source: consellFicha(4102),
+  },
+  {
+    // Horario y actividades del cartel oficial (ficha 4104), leído el 15-12-2026. Solo las actividades desde ese día.
+    id: "nadal-2026-mininadal",
+    name: "Mininadal: juegos y talleres",
+    kind: "evento",
+    place: "Plaza de la Constitució, Sant Francesc",
+    date: { month: 12, day: 2, year: 2026 },
+    until: { month: 1, day: 4, year: 2027 },
+    time: "17:00–20:00 · también 11:00–13:00 los fines de semana y desde el 22",
+    text: "Caseta gratis para niños de 1 a 14 años. Abre de 17:00 a 20:00; los fines de semana, y cada día desde el 22 de diciembre, también de 11:00 a 13:00. Las vísperas de festivo, solo por la mañana; los festivos, cerrada.",
+    source: consellFicha(4104),
+    sessions: [
+      { date: { month: 12, day: 15, year: 2026 }, time: "17:00", name: "pintacaras" },
+      { date: { month: 12, day: 19, year: 2026 }, time: "17:00", name: "«Toc de màgia», carrera de sacos" },
+      { date: { month: 12, day: 20, year: 2026 }, time: "17:00", name: "taller «Un tros de Nadal»" },
+      { date: { month: 12, day: 21, year: 2026 }, time: "17:00", name: "tarjetas de Navidad y de Reyes" },
+      { date: { month: 12, day: 22, year: 2026 }, time: "17:00", name: "«Dona-li color al Pare Noel», juego de frío y caliente" },
+      { date: { month: 12, day: 29, year: 2026 }, time: "17:00", name: "«La caixa dels desitjos», balón prisionero y cuerda" },
+      { date: { month: 1, day: 2, year: 2027 }, time: "11:00", name: "taller «Pintar en gran»" },
+      { date: { month: 1, day: 3, year: 2027 }, time: "11:00", name: "taller «Quin dia és avui?»" },
+      { date: { month: 1, day: 4, year: 2027 }, time: "11:00", name: "correo real y taller de elfos" },
+    ],
   },
   {
     id: "nadal-2026-taller",
@@ -242,14 +271,31 @@ export const EVENTS: readonly IslandEvent[] = [
     source: NADAL_2026,
   },
   {
+    // Corregido el 17-12-2026: la ficha 4094 del Consell marca «CANCELADO» el concierto del Taller de Veus de las 20:00.
     id: "nadal-2026-betlem",
-    name: "Belén viviente y conciertos",
+    name: "Belén viviente y concierto",
     kind: "evento",
     place: "Sant Francesc",
     date: { month: 12, day: 18, year: 2026 },
-    time: "16:30 belén · 18:30 Ritme d'Illa · 20:00 Taller de Veus",
-    text: "Belén viviente del colegio Verge Miraculosa en la Sala de Cultura, la orquesta Ritme d'Illa en la plaza de la Constitució y el coro Taller de Veus en la iglesia.",
+    time: "16:30 belén · 18:30 Ritme d'Illa",
+    text: "Belén viviente del colegio Verge Miraculosa en la Sala de Cultura y la orquesta Ritme d'Illa en la plaza de la Constitució. El concierto del Taller de Veus (20:00, en la iglesia) está cancelado.",
     source: CONSELL_LISTADO,
+  },
+  {
+    // Cartelera de la ficha 4112 en el listado del Consell, comprobada el 15-12-2026 (el 14 aún no daba película ni horas).
+    id: "cine-2026-12-18",
+    name: "Cine: «Wild Horse Nine»",
+    kind: "evento",
+    place: "Sala de Cultura (Cine), Sant Francesc",
+    date: { month: 12, day: 18, year: 2026 },
+    until: { month: 12, day: 20, year: 2026 },
+    time: "Viernes 18 a las 21:00 · domingo 20 a las 20:00",
+    text: "Thriller de Martin McDonagh con John Malkovich y Sam Rockwell, doblado al castellano. Dura 118 minutos; recomendada a partir de 16 años.",
+    source: consellFicha(4112),
+    sessions: [
+      { date: { month: 12, day: 18, year: 2026 }, time: "21:00", name: "proyección" },
+      { date: { month: 12, day: 20, year: 2026 }, time: "20:00", name: "proyección" },
+    ],
   },
   {
     // Comprobado el 14-12-2026 en la ficha 4115: del 7 al 20 de diciembre, solo de lunes a viernes (el último día abierto es el 18).
@@ -308,11 +354,12 @@ export const EVENTS: readonly IslandEvent[] = [
     id: "nadal-2026-diverespai",
     name: "Diverespai de Navidad",
     kind: "evento",
-    place: "Mòdul esportiu, Sant Francesc",
+    // El cartel (ficha 4105, leído el 15-12-2026) concreta el sitio y el horario.
+    place: "Pabellón del IES Marc Ferrer, Sant Francesc",
     date: { month: 12, day: 27, year: 2026 },
     until: { month: 1, day: 4, year: 2027 },
-    time: "Del 27 de diciembre al 4 de enero",
-    text: "Espacio de juegos para niños durante las vacaciones de Navidad. Los horarios están en el cartel del Consell.",
+    time: "10:30–13:30 y 16:00–20:00",
+    text: "Espacio de juegos para niños, de 10:30 a 13:30 y de 16:00 a 20:00. La primera hora de cada turno es tranquila, con menos ruido y luz. El 31 de diciembre abre solo por la mañana; el 1 de enero, cerrado.",
     source: consellFicha(4105),
   },
   {
@@ -322,7 +369,7 @@ export const EVENTS: readonly IslandEvent[] = [
     place: "Mercat de Nadal, Sant Francesc",
     date: { month: 12, day: 31, year: 2026 },
     time: "Desde la 1:00 (ya 1 de enero)",
-    text: "Después de las campanadas, sesión del DJ Sr. Cardona en el Mercat de Nadal.",
+    text: "Después de las campanadas, sesión del DJ Sr. Cardona en el Mercat de Nadal. Las casetas de comida y bebida abren hasta las 3:00.",
     // Desde el 04-12-2026 también está en la agenda oficial del Consell.
     source: consellFicha(4099),
   },
@@ -368,6 +415,16 @@ export function ongoingEvents(now: Date | null, extra: readonly IslandEvent[] = 
   return [...EVENTS, ...extra]
     .filter((e) => e.date && e.until && daysUntil(e.date, now) < 0 && daysUntil(e.until, now) >= 0)
     .sort((a, b) => order(a.until!) - order(b.until!));
+}
+
+/** La actividad de hoy o, si hoy no hay, la siguiente de una cita con `sessions`. Null si no queda ninguna o no se sabe el día. */
+export function nextSession(e: IslandEvent, now: Date | null): (EventSession & { days: number }) | null {
+  if (!now) return null;
+  for (const s of e.sessions ?? []) {
+    const days = daysUntil(s.date, now);
+    if (days >= 0) return { ...s, days };
+  }
+  return null;
 }
 
 /** Día de hoy en Formentera (YYYY-MM-DD), aunque el servidor esté en UTC. */
