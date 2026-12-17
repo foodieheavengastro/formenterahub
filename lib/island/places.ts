@@ -81,14 +81,15 @@ export const PLACES: readonly Place[] = [
     query: "Fonda Pepe, Sant Ferran, Formentera",
   },
   {
+    // Abre en invierno, comprobado el 17-12-2026: Maps da de viernes a domingo de 12:00 a 18:00 y su Instagram
+    // (@bluebarformentera, 2-12-2026) anuncia que en diciembre abre más días. Volver a mirarlo en enero.
     id: "blue-bar",
     name: "Blue Bar",
     category: "chiringuito",
     kind: "Chiringuito",
     area: "Migjorn",
     price: 3,
-    seasonal: true,
-    text: "Mítico chiringuito azul de Migjorn, famoso por sus puestas de sol con música.",
+    text: "Mítico chiringuito azul de Migjorn, famoso por sus puestas de sol con música. En invierno abre sobre todo de viernes a domingo, hasta el atardecer.",
     query: "Blue Bar Formentera",
   },
   {
@@ -103,12 +104,15 @@ export const PLACES: readonly Place[] = [
     query: "Sa Platgeta, Formentera",
   },
   {
+    // De temporada, corregido el 17-12-2026: la de 2026 empezó el 25 de marzo (Formentera Ràdio) y en su web hablan de
+    // 8 meses al año. Maps sigue dando horario en diciembre, pero no hay ninguna fuente que diga que abre en invierno.
     id: "can-rafalet",
     name: "Can Rafalet",
     category: "comer",
     kind: "Pescado",
     area: "Es Caló",
     price: 3,
+    seasonal: true,
     text: "Sobre las rocas del puerto de Es Caló, con el agua a un paso.",
     query: "Can Rafalet, Es Caló, Formentera",
   },
@@ -216,4 +220,11 @@ export function priceLabel(p?: number) {
 export function isOffSeason(date: Date) {
   const m = date.getMonth();
   return m >= 10 || m <= 3;
+}
+
+/** De noviembre a marzo el horario de Google de un sitio de temporada no es de fiar: muchos dejan puesto el de verano.
+ *  En abril empiezan a abrir y vuelve a contar. */
+export function isWinterClosure(date: Date) {
+  const m = date.getMonth();
+  return m >= 10 || m <= 2;
 }
