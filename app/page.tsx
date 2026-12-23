@@ -6,6 +6,7 @@ import { IslandProvider } from "@/components/island/IslandProvider";
 import { Jobs } from "@/components/island/Jobs";
 import { News } from "@/components/island/News";
 import { Places } from "@/components/island/Places";
+import { Sea } from "@/components/island/Sea";
 import { Services } from "@/components/island/Services";
 import { SiteHeader } from "@/components/island/SiteHeader";
 import { Assistant } from "@/components/island/Assistant";
@@ -19,14 +20,24 @@ export default function Home() {
       <SiteHeader />
       <main>
         <Hero />
-        <DashboardSection />
-        <News />
-        <WindBeaches />
-        <Activities />
+        <Sea scene="orilla">
+          <DashboardSection />
+          <News />
+        </Sea>
+        <Sea scene="bajo">
+          <WindBeaches />
+        </Sea>
+        <Sea scene="costa">
+          <Activities />
+        </Sea>
         <AgendaSection />
-        <Places />
-        <Services />
-        <Jobs />
+        <Sea scene="mesa">
+          <Places />
+        </Sea>
+        <Sea scene="puerto">
+          <Services />
+          <Jobs />
+        </Sea>
       </main>
       <Closing />
       <Assistant />

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { parseCommunityEvents, type IslandEvent } from "@/lib/island/events";
+import { WEATHER_MAX_AGE_MIN, isStale } from "@/lib/island/freshness";
 import type { HoursMap } from "@/lib/island/opening";
 import type { Weather } from "@/lib/island/weather";
 
@@ -18,6 +19,17 @@ type IslandContextValue = {
   toggleFavorite: (key: string) => void;
   isFavorite: (key: string) => boolean;
 };
+
+/** Pide el tiempo. Si llega una copia vieja la vuelve a pedir una vez; si sigue vieja, falla: mejor sin viento que con el de otro día. */
+async function fetchWeather(): Promise<Weather> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const r = await fetch("/api/tiempo", { cache: "no-store", signal: AbortSignal.timeout(8000) });
+    if (!r.ok) break;
+    const data: Weather = await r.json();
+    if (!isStale(data.updatedAt, WEATHER_MAX_AGE_MIN, new Date())) return data;
+  }
+  throw new Error("Sin viento de ahora");
+}
 
 const IslandContext = createContext<IslandContextValue | null>(null);
 
@@ -76,9 +88,8 @@ export function IslandProvider({ children }: { children: React.ReactNode }) {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
-    fetch("/api/tiempo", { signal: AbortSignal.timeout(8000) })
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((data: Weather) => alive && setWeather({ status: "ok", data }))
+    fetchWeather()
+      .then((data) => alive && setWeather({ status: "ok", data }))
       .catch(() => alive && setWeather({ status: "error", data: null }));
     return () => {
       alive = false;
@@ -88,6 +99,17 @@ export function IslandProvider({ children }: { children: React.ReactNode }) {
     setWeather({ status: "loading", data: null });
     setAttempt((n) => n + 1);
   }, []);
+
+  // Al volver a la pestaña con un viento que ya no vale (el móvil la guarda abierta horas), se pide otra vez.
+  const readAt = weather.data?.updatedAt;
+  useEffect(() => {
+    if (!readAt) return;
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && isStale(readAt, WEATHER_MAX_AGE_MIN, new Date())) retryWeather();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [readAt, retryWeather]);
 
   const toggleFavorite = useCallback((key: string) => {
     const current = readFavorites();

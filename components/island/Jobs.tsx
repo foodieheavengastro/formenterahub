@@ -9,7 +9,7 @@ import { Arrow } from "./ui";
 /** En la portada solo la bolsa de empleo; el kit para escribir a las empresas vive en /trabajo. */
 export function Jobs() {
   return (
-    <section id="trabajo" aria-labelledby="trabajo-titulo" className={`${wrap} scroll-mt-20 pb-16 md:pb-24`}>
+    <section id="trabajo" aria-labelledby="trabajo-titulo" className={`${wrap} scroll-mt-20 pb-24 md:pb-36`}>
       <div className="card grid overflow-hidden md:grid-cols-2">
         <div className="p-6 md:p-10">
           <span className="grid size-12 place-items-center rounded-2xl bg-ocean-soft text-ocean">

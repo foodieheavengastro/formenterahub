@@ -14,7 +14,7 @@ const ENTRIES = [
 /** Cierre y pie: accesos a los formularios, navegación y fila legal. */
 export function Closing() {
   return (
-    <footer aria-labelledby="cierre-titulo" className="mt-auto bg-ink text-white">
+    <footer aria-labelledby="cierre-titulo" className="sea sea-hondo mt-auto text-white">
       <div className={`${wrap} pt-16 pb-28 md:pt-20 md:pb-10`}>
         <h2 id="cierre-titulo" className="section-title max-w-xl">
           Trabajo y negocios en Formentera

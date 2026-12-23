@@ -77,7 +77,7 @@ function Hotspots({ frame }: { frame: React.RefObject<HTMLDivElement | null> }) 
               role="tooltip"
             >
               <p className="font-semibold">{h.title}</p>
-              <p className="mt-1 text-[14px] text-muted">{h.text}</p>
+              <p className="mt-1 text-[14px] text-ink/85">{h.text}</p>
             </div>
           </div>
         );
@@ -97,7 +97,7 @@ function FeaturedBeaches() {
   const photo = BEACH_PHOTOS[cur.item.id];
   return (
     <div className="glass flex gap-4 rounded-[28px] p-3 pr-5">
-      <a href="#playas" className="relative block size-24 shrink-0 overflow-hidden rounded-[20px] bg-stone sm:size-[132px] sm:rounded-[22px]">
+      <a href="#playas" aria-label={`${cur.item.name}: ver las playas de hoy`} className="relative block size-20 shrink-0 min-[360px]:size-24 overflow-hidden rounded-[20px] bg-stone sm:size-[132px] sm:rounded-[22px]">
         {photo ? (
           <Image key={photo.src} src={small(photo).src} alt="" width={500} height={500} sizes="132px" className="h-full w-full object-cover" />
         ) : (
@@ -108,22 +108,22 @@ function FeaturedBeaches() {
       </a>
       <div className="flex min-w-0 flex-1 flex-col py-1">
         <div className="flex items-center justify-between gap-3">
-          <p className="eyebrow truncate text-muted">Playa de hoy</p>
-          <p className="tabular shrink-0 text-[13px] font-semibold whitespace-nowrap text-muted">
+          <p className="eyebrow truncate text-ink/85 max-sm:tracking-[0.08em]">Playa de hoy</p>
+          <p className="tabular shrink-0 text-[13px] font-semibold whitespace-nowrap text-ink/85 max-[359px]:hidden">
             0{(i % top.length) + 1} / 0{top.length}
           </p>
         </div>
-        <p className="mt-1 truncate font-display text-[24px] leading-tight font-bold tracking-[-0.02em]">{cur.item.name}</p>
-        <p className="text-[14px] text-muted">
+        <p className="mt-1 font-display text-[24px] leading-tight font-bold tracking-[-0.02em]">{cur.item.name}</p>
+        <p className="text-[14px] text-ink/85">
           {!w ? "Consultando el viento…" : calm ? "Casi no sopla: vale casi cualquiera" : EXPOSURE_LABEL[cur.exposure]}
         </p>
         <div className="mt-auto flex items-center justify-between pt-2">
-          <div className="flex gap-1">
+          <div className="flex gap-1 max-[359px]:hidden">
             {top.map((_, n) => (
               <span key={n} className={`h-1 rounded-full transition-all ${n === i % top.length ? "w-6 bg-ink" : "w-3 bg-ink/20"}`} />
             ))}
           </div>
-          <div className="flex gap-1.5">
+          <div className="ml-auto flex gap-1.5">
             <button
               type="button"
               aria-label="Playa anterior"
@@ -157,14 +157,14 @@ function TodayStats() {
     { icon: <IconSunset className="size-6" />, value: sunset ? formatClock(sunset.at) : "--:--", label: sunset?.isToday === false ? "Atardecer mañana" : "Atardecer" },
   ];
   return (
-    <div className="glass grid grid-cols-3 divide-x divide-ink/10 rounded-[28px] px-2 py-6">
+    <div className="glass grid grid-cols-3 divide-x divide-ink/10 rounded-[28px] px-1 py-6 min-[360px]:px-2">
       {items.map((it) => (
-        <div key={it.label} className="min-w-0 px-4">
+        <div key={it.label} className="min-w-0 px-1.5 min-[360px]:px-2.5 sm:px-4 lg:px-2.5">
           <span className="text-ink/70">{it.icon}</span>
-          <p className="tabular mt-3 text-[clamp(18px,1.7vw,22px)] leading-none font-semibold whitespace-nowrap" suppressHydrationWarning>
+          <p className="tabular mt-3 text-[16px] leading-none min-[360px]:text-[17px] sm:text-[20px] lg:text-[clamp(16px,1.4vw,21px)] font-semibold whitespace-nowrap" suppressHydrationWarning>
             {it.value}
           </p>
-          <p className="mt-1 truncate text-[13px] text-muted">{it.label}</p>
+          <p className="mt-1 text-[13px] leading-tight text-ink/85">{it.label}</p>
         </div>
       ))}
     </div>
@@ -212,11 +212,11 @@ export function Hero() {
       {/* Fondo: la misma foto, desenfocada y apagada, como marco */}
       <div aria-hidden="true" className="absolute inset-0 -z-10">
         <Image src="/img/photo-f124923756-500.webp" alt="" fill sizes="50vw" className="scale-110 object-cover opacity-35 blur-2xl saturate-50" />
-        <div className="absolute inset-0 bg-gradient-to-b from-mist/40 via-mist/70 to-[#faf8f5]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-mist/40 via-mist/70 to-[#eef8f6]" />
       </div>
 
       <div className={wrap}>
-        <div ref={frame} className="relative flex min-h-[calc(100svh-40px)] flex-col overflow-hidden rounded-[32px] bg-ink shadow-[0_40px_80px_-40px_rgba(28,27,25,.6)] lg:min-h-[760px]">
+        <div ref={frame} className="relative flex min-h-[calc(100svh-40px)] flex-col overflow-hidden rounded-[32px] bg-ink shadow-[0_24px_36px_-28px_rgba(6,50,74,.55)] lg:min-h-[760px]">
           <Image src={PHOTO.src} alt={PHOTO.alt} fill priority sizes="(min-width: 1280px) 1240px, 100vw" className="object-cover object-[50%_48%]" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0f0e0c]/80 via-[#0f0e0c]/35 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-b from-[#0f0e0c]/45 via-transparent to-[#0f0e0c]/60" />
@@ -309,7 +309,7 @@ export function Hero() {
           </ul>
 
           {/* Tarjetas sobre la foto */}
-          <div className="relative z-20 mt-auto grid gap-4 p-4 pt-10 md:p-6 md:pt-12 lg:grid-cols-[1.25fr_1fr_0.8fr] xl:pl-32">
+          <div className="relative z-20 mt-auto grid grid-cols-1 gap-4 p-4 pt-10 md:p-6 md:pt-12 lg:grid-cols-[1.25fr_1fr_0.8fr] xl:pl-32">
             <FeaturedBeaches />
             <TodayStats />
             <AskCard />

@@ -101,3 +101,54 @@ test('tras un error se mantiene la casilla y se avisa de volver a adjuntar el CV
   await expect(page.getByLabel(/política de privacidad/)).toBeChecked();
   await expect(page.getByText('Vuelve a adjuntar tu CV')).toBeVisible();
 });
+
+// Accesibilidad de los formularios (WCAG 2.1 AA), 20-12-2026.
+test.describe('accesibilidad de los formularios', () => {
+  test('tras enviar con errores, el primer campo con error tiene el foco y anuncia su error', async ({ page }) => {
+    await fillCandidate(page);
+    await page.getByLabel('Email').fill('no-es-email');
+    await page.locator('form').evaluate((f: HTMLFormElement) => f.setAttribute('novalidate', ''));
+    await page.getByRole('button', { name: 'Enviar' }).click();
+    const email = page.getByLabel('Email');
+    await expect(email).toBeFocused();
+    await expect(email).toHaveAttribute('aria-invalid', 'true');
+    await expect(email).toHaveAccessibleDescription(/Escribe un email válido/);
+    // Los campos correctos no se marcan como inválidos.
+    await expect(page.getByLabel('Nombre y apellidos')).not.toHaveAttribute('aria-invalid', 'true');
+  });
+
+  test('la casilla de privacidad y los grupos de casillas anuncian su error', async ({ page }) => {
+    await page.goto('/trabajo');
+    await page.locator('form').evaluate((f: HTMLFormElement) => f.setAttribute('novalidate', ''));
+    await page.getByRole('button', { name: 'Enviar' }).click();
+    await expect(page.getByLabel(/política de privacidad/)).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByLabel(/política de privacidad/)).toHaveAccessibleDescription(/Tienes que aceptar la política de privacidad/);
+    await expect(page.getByRole('group', { name: '¿Qué puestos te interesan?' })).toHaveAccessibleDescription(/Elige al menos un puesto/);
+  });
+
+  test('las pistas de los campos forman parte de su descripción', async ({ page }) => {
+    await page.goto('/trabajo');
+    await expect(page.getByLabel('Teléfono / WhatsApp')).toHaveAccessibleDescription(/Si no es español, con prefijo/);
+    await expect(page.getByLabel('Experiencia (opcional)')).toHaveAccessibleDescription(/Dónde has trabajado/);
+  });
+
+  test('los datos de contacto se pueden autocompletar (WCAG 1.3.5)', async ({ page }) => {
+    await page.goto('/trabajo');
+    await expect(page.getByLabel('Nombre y apellidos')).toHaveAttribute('autocomplete', 'name');
+    await expect(page.getByLabel('Email')).toHaveAttribute('autocomplete', 'email');
+    await expect(page.getByLabel('Teléfono / WhatsApp')).toHaveAttribute('autocomplete', 'tel');
+    for (const path of ['/personal', '/negocio']) {
+      await page.goto(path);
+      await expect(page.getByLabel('Nombre del negocio')).toHaveAttribute('autocomplete', 'organization');
+      await expect(page.getByLabel('Persona de contacto')).toHaveAttribute('autocomplete', 'name');
+    }
+    await page.goto('/negocio/evento');
+    await expect(page.getByLabel('Persona de contacto')).toHaveAttribute('autocomplete', 'name');
+    await expect(page.getByLabel('Email')).toHaveAttribute('autocomplete', 'email');
+  });
+
+  test('el enlace a la política de privacidad avisa de que se abre en otra pestaña', async ({ page }) => {
+    await page.goto('/trabajo');
+    await expect(page.getByRole('link', { name: /política de privacidad.*otra pestaña/ })).toBeVisible();
+  });
+});

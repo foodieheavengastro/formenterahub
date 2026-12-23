@@ -11,7 +11,7 @@ export function Activities() {
   const list = ACTIVITIES.filter((a) => type === "todo" || a.type === type);
 
   return (
-    <section id="planes" aria-labelledby="planes-titulo" className={`${wrap} scroll-mt-20 py-16 md:py-24`}>
+    <section id="planes" aria-labelledby="planes-titulo" className={`${wrap} scroll-mt-20 pt-28 pb-52 md:pt-24 md:pb-80`}>
       <SectionHead
         id="planes"
         title="Planes y rincones de la isla"

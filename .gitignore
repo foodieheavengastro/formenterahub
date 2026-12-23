@@ -57,3 +57,6 @@ next-env.d.ts
 
 # pruebas de la skill taste-skill (capturas, perfiles de Chrome)
 /.taste-skill/
+
+# datos de personas y negocios registrados: nunca a git
+*.local.md

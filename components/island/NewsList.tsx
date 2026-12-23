@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { NEWS_MAX_AGE_MIN, formatReviewed, isStale } from "@/lib/island/freshness";
 import type { NewsItem } from "@/lib/island/news-parse";
 import { IconArrowUpRight } from "./icons";
 import { useNow } from "./IslandProvider";
@@ -23,7 +24,28 @@ function Kind({ kind }: { kind: NewsItem["kind"] }) {
   return kind === "evento" ? <span className="badge bg-[#f6ead9] text-[#7a4a1d]">Evento</span> : <span className="badge bg-ocean-soft text-ocean-dark">Noticia</span>;
 }
 
-export function NewsList({ items, sources }: { items: NewsItem[]; sources: { name: string; home: string }[] }) {
+type NewsData = { items: NewsItem[]; updatedAt: string };
+
+/** Las noticias de la portada guardada. Si son de hace más de dos horas, pide las de ahora y las cambia; si falla, se quedan. */
+function useFreshNews(initial: NewsData): NewsData {
+  const [fresh, setFresh] = useState<NewsData | null>(null);
+  const { updatedAt } = initial;
+  useEffect(() => {
+    if (!isStale(updatedAt, NEWS_MAX_AGE_MIN, new Date())) return;
+    let alive = true;
+    fetch("/api/noticias", { signal: AbortSignal.timeout(15000) })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((data: NewsData) => alive && data.items.length > 0 && setFresh(data))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [updatedAt]);
+  return fresh ?? initial;
+}
+
+export function NewsList({ sources, ...initial }: NewsData & { sources: { name: string; home: string }[] }) {
+  const { items, updatedAt } = useFreshNews(initial);
   const [kind, setKind] = useState<"todo" | NewsItem["kind"]>("todo");
   const [more, setMore] = useState(false);
   const now = useNow(60_000);
@@ -33,6 +55,7 @@ export function NewsList({ items, sources }: { items: NewsItem[]; sources: { nam
 
   return (
     <>
+      <p className="mt-3 text-[15px] text-muted">Se actualiza sola cada hora con los medios de la isla. Última revisión: {formatReviewed(updatedAt)}.</p>
       <div className="no-scrollbar mt-8 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Tipo de noticia">
         <Filter active={kind === "todo"} onClick={() => setKind("todo")}>
           Todo
@@ -49,7 +72,7 @@ export function NewsList({ items, sources }: { items: NewsItem[]; sources: { nam
         <p className="card mt-6 p-6 text-muted">Ahora mismo no hay novedades de este tipo. Vuelve en un rato: la sección se actualiza sola.</p>
       ) : (
         <div className="mt-6 grid gap-5 lg:grid-cols-3">
-          <a href={first.link} target="_blank" rel="noopener noreferrer" className="card card-link group flex flex-col justify-between bg-ink p-7 text-white lg:row-span-2 md:p-9">
+          <a href={first.link} target="_blank" rel="noopener noreferrer" className="card card-link group flex flex-col justify-between !border-transparent !bg-deep p-7 text-white lg:row-span-2 md:p-9">
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <Kind kind={first.kind} />
@@ -57,8 +80,8 @@ export function NewsList({ items, sources }: { items: NewsItem[]; sources: { nam
                   {first.source} · {ago(first.date, now)}
                 </span>
               </div>
-              <h3 className="mt-5 font-display text-[clamp(26px,2.6vw,36px)] leading-[1.08] font-bold tracking-[-0.02em]">{first.title}</h3>
-              <p className="mt-4 text-[16px] text-white/75">{first.summary}</p>
+              <h3 className="mt-5 font-display text-[clamp(26px,2.6vw,36px)] leading-[1.08] wrap-anywhere font-bold tracking-[-0.02em]">{first.title}</h3>
+              <p className="mt-4 text-[16px] wrap-anywhere text-white/75">{first.summary}</p>
             </div>
             <span className="mt-8 inline-flex items-center gap-2 font-semibold">
               Leer en {first.source}
@@ -75,8 +98,8 @@ export function NewsList({ items, sources }: { items: NewsItem[]; sources: { nam
                   {n.source} · {ago(n.date, now)}
                 </span>
               </div>
-              <h3 className="mt-3 line-clamp-3 text-[18px] leading-snug">{n.title}</h3>
-              <p className="mt-2 line-clamp-2 text-[15px] text-muted">{n.summary}</p>
+              <h3 className="mt-3 line-clamp-3 text-[18px] leading-snug wrap-anywhere">{n.title}</h3>
+              <p className="mt-2 line-clamp-2 text-[15px] wrap-anywhere text-muted">{n.summary}</p>
               <span className="link mt-auto pt-2 text-[15px]">
                 Leer la noticia <IconArrowUpRight className="arrow size-4" />
               </span>

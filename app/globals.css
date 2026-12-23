@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 /*
-  FormenteraHub · sistema "app moderna clara".
-  Blanco y gris niebla, tinta azul noche, azul océano para las acciones, turquesa de acento.
-  Una sola familia (Figtree): titulares 700, texto 400/500. Tarjetas redondeadas con sombra suave.
+  FormenteraHub · la portada recorre la isla, de la orilla a mar abierto.
+  Tinta para texto y botones, azul océano para enlaces, y un color de fondo por tramo (ver «Fondos marinos»).
+  Syne en titulares y DM Sans en texto. Tarjetas blancas redondeadas con sombra suave.
 */
 @theme {
   --color-white: #ffffff;
@@ -12,8 +12,9 @@
   --color-ink: #1c1b19;
   --color-muted: #5f5a52;
   --color-line: #e6e0d7;
-  --color-clay: #9a6a43;
+  --color-clay: #b4472a;
   --color-ocean: #0c5a8a;
+  --color-deep: #06324a;
   --color-ocean-dark: #08476e;
   --color-ocean-soft: #e7f1f8;
   --color-teal: #0f766e;
@@ -34,7 +35,7 @@
 }
 
 :root {
-  --bg: #faf8f5;
+  --bg: #eef8f6;
   --ink: #1c1b19;
   --muted: #5f5a52;
   --accent: #0c5a8a;
@@ -59,11 +60,12 @@ h1, h2, h3, h4 {
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.02em;
-  text-wrap: balance;
+  text-wrap-style: balance;
 }
 
+/* `text-wrap-style`, no `text-wrap`: el atajo también vuelve a permitir el salto de línea y anula `truncate` y `whitespace-nowrap`. */
 p, li, dd {
-  text-wrap: pretty;
+  text-wrap-style: pretty;
 }
 
 ::selection {
@@ -281,6 +283,136 @@ a {
   }
 }
 
+/* ---------- Fondos marinos (components/island/Sea.tsx; dibujos de brand/fondos.mjs) ---------- */
+.sea {
+  position: relative;
+  isolation: isolate;
+  background: var(--ground);
+}
+.sea-orilla { --ground: #eef8f6; }
+.sea-bajo { --ground: #c3ebe7; }
+.sea-costa { --ground: #fdeadb; }
+.sea-hondo { --ground: var(--color-deep); }
+.sea-mesa { --ground: #fbf0d6; }
+.sea-puerto { --ground: #dcf2f0; }
+
+/* Cada tramo entra en el anterior con una ola de su color. */
+.sea:not(.sea-orilla)::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% - 1px);
+  height: clamp(30px, 4.4vw, 64px);
+  background: var(--ground);
+  -webkit-mask: url(/fondos/ola.svg) var(--wave-x, 0) 100% / auto 100% repeat-x;
+  mask: url(/fondos/ola.svg) var(--wave-x, 0) 100% / auto 100% repeat-x;
+  pointer-events: none;
+}
+.sea-costa { --wave-x: -420px; }
+.sea-hondo { --wave-x: -760px; }
+.sea-mesa { --wave-x: -180px; }
+.sea-puerto { --wave-x: -980px; }
+
+.sea-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sea-art > span {
+  position: absolute;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+.sea-carta {
+  top: 40px;
+  right: max(-760px, calc(50% - 1290px));
+  width: 1500px;
+  aspect-ratio: 1;
+  background-image: url(/fondos/carta.svg);
+}
+.sea-carta-izq {
+  top: auto;
+  right: auto;
+  bottom: -330px;
+  left: max(-820px, calc(50% - 1330px));
+}
+.sea-rizos {
+  inset: 0;
+  background-image: url(/fondos/rizos.svg);
+  background-repeat: repeat !important;
+  background-size: 1200px 600px !important;
+  opacity: 0.42;
+}
+.sea-salpas {
+  top: 84px;
+  right: max(24px, calc(50% - 600px));
+  width: 520px;
+  aspect-ratio: 880 / 320;
+  background-image: url(/fondos/salpas.svg);
+}
+.sea-posidonia {
+  inset-inline: 0;
+  bottom: -6px;
+  height: 210px;
+  background-image: url(/fondos/posidonia.svg);
+  background-repeat: repeat-x !important;
+  background-size: auto 100% !important;
+}
+.sea-sargantana {
+  top: 70px;
+  right: max(24px, calc(50% - 610px));
+  width: 380px;
+  aspect-ratio: 680 / 300;
+  background-image: url(/fondos/sargantana.svg);
+}
+.sea-horizonte {
+  left: 50%;
+  bottom: 0;
+  width: max(100%, 1200px);
+  aspect-ratio: 1600 / 340;
+  translate: -50% 0;
+  background-image: url(/fondos/horizonte.svg);
+}
+.sea-peix-sec {
+  top: 0;
+  right: max(-20px, calc(50% - 640px));
+  width: 560px;
+  aspect-ratio: 820 / 320;
+  background-image: url(/fondos/peix-sec.svg);
+}
+/* Un llaüt navega por el borde del azul profundo de la Agenda. */
+#agenda::after {
+  content: "";
+  position: absolute;
+  left: 41%;
+  bottom: calc(100% - 6px);
+  width: clamp(84px, 11vw, 150px);
+  aspect-ratio: 260 / 250;
+  background: url(/fondos/llaut.svg) center / contain no-repeat;
+  transform-origin: 50% 90%;
+  animation: bob 7s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes bob {
+  from { transform: translateY(0) rotate(-2.5deg); }
+  to { transform: translateY(5px) rotate(2.5deg); }
+}
+/* Por debajo de 1280 px el texto puede caer sobre la carta: más clara para mantener el contraste. */
+@media (max-width: 1279px) {
+  .sea-carta { opacity: 0.72; }
+}
+@media (max-width: 767px) {
+  .sea-carta { top: 120px; right: -420px; width: 980px; }
+  .sea-carta-izq { top: auto; right: auto; bottom: -160px; left: -420px; }
+  .sea-salpas { display: none; }
+  .sea-posidonia { height: 120px; }
+  .sea-sargantana { top: 22px; right: 16px; width: 190px; }
+  .sea-horizonte { left: auto; right: -20px; width: 760px; translate: none; }
+  .sea-peix-sec { right: -40px; width: 350px; }
+}
+
 @keyframes enter-rise {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
@@ -325,6 +457,7 @@ g:hover > .zone-label,
   *, *::before, *::after {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
 }

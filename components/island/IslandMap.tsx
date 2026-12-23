@@ -52,7 +52,7 @@ export function IslandMap({
   const inZone = (id: string) => !zone || ZONES.find((z) => z.id === zone)!.beaches.includes(id);
   return (
     <div className="bg-[#dcecf5]">
-      <svg viewBox={`0 0 ${MAP.width} ${MAP.height}`} className="block h-auto w-full" role="img" aria-label="Mapa de Formentera con las playas coloreadas según el viento">
+      <svg viewBox={`0 0 ${MAP.width} ${MAP.height}`} className="block h-auto w-full" role="group" aria-label="Mapa de Formentera con las playas coloreadas según el viento">
         {windFrom !== null && (
           <g aria-hidden="true" stroke="#0c5a8a" strokeOpacity="0.28" strokeWidth="3" strokeLinecap="round" fill="none">
             {GRID.map(([x, y], i) => (

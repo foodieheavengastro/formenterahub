@@ -1,6 +1,6 @@
 # Contenido del 04-12-2026 (subir a las 19:30)
 
-Registros: 1 real.
+Registros nuevos: 1 negocio. Los datos están en `content/diario/registros.local.md` (fuera de git).
 
 1. **Publicación (carrusel)**: `content/instagram/lanzamiento/01-1.png`, `01-2.png`, `01-3.png`. Texto: el del apartado 01 de `content/instagram/lanzamiento/textos.md`.
 2. **Reel**: `reel.mp4` (13 s). En Instagram, añadir música de tendencia suave. Texto: `reelCaption` de `dia.mjs`.

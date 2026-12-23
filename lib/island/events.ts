@@ -34,10 +34,35 @@ export type EventSession = { date: EventDate; time: string; name: string };
  *  El 14-12-2026, listado y cartel de Navidad: exposición de Blai Bonet y película del 22. La cabalgata sigue sin horario («consultad el cartel» también en el cartel general).
  *  El 14-12-2026 (2.ª sesión), con las fichas: fechas de fin del Mercat de Nadal (4102, 4104), la exposición colectiva (4077) y el Diverespai (4105).
  *  El 15-12-2026, leídos los carteles del Mercat (4102), el Mininadal (4104) y el Diverespai (4105): horarios de verdad y actividades de cada día. Cine del 18 y el 20 (4112).
- *  El 17-12-2026, listado y fichas 4094, 4099, 4101 y 4105: cancelado el concierto del Taller de Veus del 18. La cabalgata sigue sin horario. */
+ *  El 17-12-2026, listado y fichas 4094, 4099, 4101 y 4105: cancelado el concierto del Taller de Veus del 18. La cabalgata sigue sin horario.
+ *  El 19-12-2026, listado (hasta la chocolatada del 5 de enero) y fichas 4101 y 4112: todo coincide; la cabalgata sigue sin horario y el cine no tiene cartelera después del 20.
+ *  El 20-12-2026, listado (del 20-12 al 5-1) y ficha 4101: todo coincide; la cabalgata sigue sin horario y el cine sigue sin cartelera después del 20.
+ *  El 21-12-2026, listado (del 21-12 al 5-1) y fichas 4099, 4101, 4105 y 4112: todo coincide; la cabalgata sigue sin horario y no hay cine nuevo.
+ *  El 22-12-2026, listado (del 22-12 al 5-1) y fichas 4099 y 4101: todo coincide; la cabalgata sigue sin horario. Cine de enero
+ *  (cuatro películas) leído en la web de entradas del Consell, entradesformentera.cat, que no sale en agendaformentera.cat. */
 export const CONSELL_AGENDA = { name: "Agenda Formentera (Consell)", url: "http://www.agendaformentera.cat/" };
 const CONSELL_LISTADO = { name: "Agenda Formentera (Consell)", url: "https://www.agendaformentera.cat/listado-eventos.php?lang=es" };
 const consellFicha = (id: number) => ({ name: "Agenda Formentera (Consell)", url: `https://www.agendaformentera.cat/evento.php?id_evento=${id}` });
+const CINE_GENER_2027 = { name: "Cinema Formentera (Consell)", url: "https://entradesformentera.cat/cinema-formentera-gener-2027/" };
+/** Una película del cine del Consell en enero de 2027: viernes y domingo del mismo fin de semana. */
+function cinema(id: string, title: string, friday: number, fridayTime: string, sunday: number, sundayTime: string, text: string): IslandEvent[] {
+  const day = (d: number) => ({ month: 1, day: d, year: 2027 });
+  return [{
+    id,
+    name: `Cine: «${title}»`,
+    kind: "evento",
+    place: "Sala de Cultura (Cine), Sant Francesc",
+    date: day(friday),
+    until: day(sunday),
+    time: `Viernes ${friday} a las ${fridayTime} · domingo ${sunday} a las ${sundayTime}`,
+    text,
+    source: CINE_GENER_2027,
+    sessions: [
+      { date: day(friday), time: fridayTime, name: "proyección" },
+      { date: day(sunday), time: sundayTime, name: "proyección" },
+    ],
+  }];
+}
 const NADAL_2026 = {
   name: "Programa de Navidad 2026-27 del Consell",
   url: "https://formenteraavui.com/2026/11/28/las-fiestas-navidenas-comienzan-formentera-1-diciembre-encendido-del-alumbrado-la-inauguracion-del-mercat-nadal/",
@@ -297,6 +322,16 @@ export const EVENTS: readonly IslandEvent[] = [
       { date: { month: 12, day: 20, year: 2026 }, time: "20:00", name: "proyección" },
     ],
   },
+  // Cartelera de enero de 2027 del cine del Consell (Sala de Cultura), leída el 22-12-2026 en entradesformentera.cat:
+  // fechas y horas en la portada de la web; idioma, duración y edad en el cartel. Entradas: 5 € los viernes y 5,50 € los domingos.
+  ...cinema("cine-2027-01-08", "Juegos del hambre", 8, "21:00", 10, "20:00",
+    "«Juegos del hambre: Amanecer en la cosecha», ciencia ficción de Francis Lawrence, doblada al castellano. Dura 158 minutos; recomendada a partir de 12 años."),
+  ...cinema("cine-2027-01-15", "El mal padre", 15, "21:00", 17, "20:00",
+    "Drama familiar de Roberto Bueso con Eduard Fernández, en castellano. Dura 120 minutos; recomendada a partir de 7 años."),
+  ...cinema("cine-2027-01-22", "Club Kid", 22, "21:00", 24, "20:00",
+    "Comedia dramática de Jordan Firstman, doblada al castellano. Dura 126 minutos; recomendada a partir de 16 años."),
+  ...cinema("cine-2027-01-29", "Encanteri: Benvinguts a Hexe", 29, "18:00", 31, "18:00",
+    "Película de animación («Hexed»), doblada al catalán. Dura 103 minutos; recomendada a partir de 6 años."),
   {
     // Comprobado el 14-12-2026 en la ficha 4115: del 7 al 20 de diciembre, solo de lunes a viernes (el último día abierto es el 18).
     id: "expo-blai-bonet-2026",
@@ -405,7 +440,19 @@ export function upcomingEvents(now: Date | null, extra: readonly IslandEvent[] =
   const replaced = new Set(list.map(({ e }) => e.replaces).filter(Boolean));
   return list
     .filter(({ e }) => !replaced.has(e.id))
-    .sort((a, b) => (a.days ?? 0) - (b.days ?? 0) || order(a.e.date!) - order(b.e.date!));
+    .sort((a, b) => (a.days ?? 0) - (b.days ?? 0) || order(a.e.date!) - order(b.e.date!) || sameDayRank(a.e) - sameDayRank(b.e));
+}
+
+/** Orden dentro del mismo día: primero las citas de un solo día y después el primer día de las de varios días (`until`), que ya
+ *  tienen su sitio en «Estos días»; dentro de cada grupo, por hora. */
+function sameDayRank(e: IslandEvent) {
+  return (e.until ? 24 * 60 + 1 : 0) + startMinutes(e);
+}
+
+/** Minutos desde medianoche de la primera hora del texto («16:30 belén · 18:30…» → 990). Sin hora (todo el día) = -1: va primero. */
+function startMinutes(e: IslandEvent) {
+  const m = /(\d{1,2})[:.](\d{2})/.exec(e.time ?? "");
+  return m ? Number(m[1]) * 60 + Number(m[2]) : -1;
 }
 
 /** Citas de varios días ya empezadas que aún no han acabado («Estos días»), de la que acaba antes a la que acaba después.

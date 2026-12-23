@@ -385,13 +385,21 @@ export function Assistant() {
         aria-controls="asistente"
         tabIndex={heroVisible && !open ? -1 : 0}
         aria-hidden={heroVisible && !open}
-        className={`fixed right-4 bottom-[88px] z-40 flex min-h-12 items-center gap-2 rounded-full bg-ink px-5 font-semibold text-white shadow-[0_12px_30px_-10px_rgba(11,27,43,.6)] transition-transform hover:-translate-y-0.5 md:right-6 md:bottom-6 ${open ? "max-md:hidden" : ""} ${heroVisible && !open ? "pointer-events-none translate-y-4 opacity-0" : "opacity-100"}`}
+        // En el móvil va dentro de la barra de abajo (SiteHeader le deja el hueco): suelta, tapaba el buscador y los titulares.
+        className={`fixed right-5 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink shadow-[0_8px_20px_-12px_rgba(11,27,43,.5)] transition-transform hover:-translate-y-0.5 md:right-6 md:bottom-6 md:border-0 md:bg-ink md:px-5 md:text-white md:shadow-[0_12px_30px_-10px_rgba(11,27,43,.6)] ${open ? "max-md:hidden" : ""} ${heroVisible && !open ? "pointer-events-none translate-y-4 opacity-0" : "opacity-100"}`}
       >
         <span className="relative flex size-2.5">
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#5fd3c6] opacity-70" />
           <span className="relative inline-flex size-2.5 rounded-full bg-[#5fd3c6]" />
         </span>
-        {open ? "Cerrar" : "¿Qué quieres hacer hoy?"}
+        {open ? (
+          "Cerrar"
+        ) : (
+          <>
+            <span className="md:hidden">Pregúntame</span>
+            <span className="max-md:hidden">¿Qué quieres hacer hoy?</span>
+          </>
+        )}
       </button>
 
       {open && (

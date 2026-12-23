@@ -50,7 +50,7 @@ export function SiteHeader() {
     document.documentElement.style.overflow = open ? "hidden" : "";
   }, [open]);
 
-  const bar = current === "trabajo" ? { href: "/trabajo", label: "Apuntarme a la bolsa" } : { href: "#playas", label: "Ver la playa de hoy" };
+  const bar = current === "trabajo" ? { href: "/trabajo", label: "Busco trabajo", short: "Trabajo" } : { href: "#playas", label: "Ver la playa de hoy", short: "Ver playas" };
   const hideBar = heroVisible || current === "playas";
 
   return (
@@ -61,6 +61,7 @@ export function SiteHeader() {
       <header
         className={`fixed inset-x-0 top-0 z-40 border-b border-line/80 bg-white/85 backdrop-blur-md transition-transform duration-300 ${heroVisible ? "-translate-y-full" : ""}`}
         aria-hidden={heroVisible}
+        inert={heroVisible}
       >
         <div className={`${wrap} flex h-[68px] items-center justify-between gap-6`}>
           <Link href="/" aria-label="FormenteraHub, inicio">
@@ -126,12 +127,16 @@ export function SiteHeader() {
       <nav
         aria-label="Acción principal"
         aria-hidden={hideBar}
+        inert={hideBar}
         className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-md transition-transform duration-300 md:hidden ${
           hideBar ? "translate-y-full" : ""
         }`}
       >
-        <a href={bar.href} className="btn btn-primary w-full" tabIndex={hideBar ? -1 : 0}>
-          {bar.label}
+        {/* A la derecha queda el hueco del botón «Pregúntame» (Assistant.tsx). */}
+        <a href={bar.href} className="btn btn-primary w-[calc(100%-158px)] !px-3 whitespace-nowrap" tabIndex={hideBar ? -1 : 0}>
+          {/* Por debajo de 360 px el texto largo no cabe junto a «Pregúntame». */}
+          <span className="max-[359px]:hidden">{bar.label}</span>
+          <span className="min-[360px]:hidden">{bar.short}</span>
         </a>
       </nav>
     </>

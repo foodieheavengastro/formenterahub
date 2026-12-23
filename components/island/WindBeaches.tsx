@@ -60,7 +60,7 @@ export function WindBeaches() {
   }[state];
 
   return (
-    <section id="playas" aria-labelledby="playas-titulo" className="mt-16 scroll-mt-20 bg-mist py-16 md:mt-20 md:py-24">
+    <section id="playas" aria-labelledby="playas-titulo" className="scroll-mt-20 pt-16 pb-36 md:pt-24 md:pb-56">
       <div className={wrap}>
         <SectionHead
           id="playas"

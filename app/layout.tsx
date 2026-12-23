@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     "La playa de hoy según el viento, dónde comer, farmacias y taxis, y trabajo para la temporada en Formentera. Todo el año.",
 };
 
-export const viewport: Viewport = { themeColor: "#faf8f5" };
+export const viewport: Viewport = { themeColor: "#eef8f6" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

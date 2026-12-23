@@ -10,6 +10,7 @@ export type Weather = {
   windFrom: number;
   waveHeight: number | null;
   sunset: string | null;
+  /** Cuándo se leyó (ISO). El navegador lo mira para no enseñar un viento viejo como «Ahora» (`freshness.ts`). */
   updatedAt: string;
 };
 
@@ -41,7 +42,7 @@ export async function getWeather(): Promise<Weather | null> {
       windFrom: fj.current.wind_direction_10m,
       waveHeight: mj?.current?.wave_height ?? null,
       sunset: fj.daily?.sunset?.[0] ?? null,
-      updatedAt: fj.current.time,
+      updatedAt: new Date().toISOString(),
     };
   } catch {
     return null;

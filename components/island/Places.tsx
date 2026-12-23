@@ -53,7 +53,7 @@ export function Places() {
   const visible = folded.length ? shown : list;
 
   return (
-    <section id="sitios" aria-labelledby="sitios-titulo" className="scroll-mt-20 bg-mist py-16 md:py-24">
+    <section id="sitios" aria-labelledby="sitios-titulo" className="scroll-mt-20 pt-40 pb-20 md:pt-28 md:pb-28">
       <div className={wrap}>
         <SectionHead
           id="sitios"
@@ -133,7 +133,7 @@ export function Places() {
                 </p>
                 <p className="mt-2 text-[15px]">{p.text}</p>
                 <div className="mt-auto flex flex-wrap gap-2 pt-4">
-                  <a href={mapsSearch(p.query)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm" aria-label={`${p.name} en Google Maps: fotos, horario y opiniones`}>
+                  <a href={mapsSearch(p.query)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm" aria-label={`Ver en Google Maps: ${p.name} (fotos, horario y opiniones)`}>
                     <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
                       <path fill="#1a73e8" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Z" />
                       <circle cx="12" cy="9" r="2.6" fill="#fff" />
@@ -158,7 +158,7 @@ export function Places() {
           >
             {showSeasonal
               ? "Ocultar los sitios de temporada"
-              : `Ver también ${closedForSeason.length} ${closedForSeason.length === 1 ? "sitio" : "sitios"} de temporada (cerrados ahora)`}
+              : `Ver también ${closedForSeason.length} ${closedForSeason.length === 1 ? "sitio" : "sitios"} de temporada (suelen cerrar en invierno)`}
           </button>
         )}
 

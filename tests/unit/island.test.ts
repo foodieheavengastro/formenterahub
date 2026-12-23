@@ -295,6 +295,16 @@ describe("agenda", () => {
     const days = list.map((x) => x.days!);
     expect([...days].sort((a, b) => a - b)).toEqual(days);
   });
+  it("el mismo día, las citas salen por hora: el taller de las 16:00 antes que la película de las 18:30 (19-12-2026)", () => {
+    const day22 = upcomingEvents(new Date(2026, 11, 19)).filter((x) => x.days === 3).map((x) => x.e.id);
+    expect(day22).toEqual(["nadal-2026-salsa", "nadal-2026-pelicula"]);
+  });
+  it("el mismo día, lo que no tiene hora va primero y lo demás por la primera hora del texto", () => {
+    const at = (id: string, time?: string) => ({ id, name: id, kind: "evento" as const, place: "x", text: "x", time, date: { year: 2027, month: 3, day: 10 } });
+    const extra = [at("noche", "21:00"), at("todo-el-dia"), at("manana", "9:30 y 12:00"), at("tarde", "Desde las 17:15")];
+    const ids = upcomingEvents(new Date(2027, 2, 9), extra).filter((x) => x.days === 1).map((x) => x.e.id);
+    expect(ids).toEqual(["todo-el-dia", "manana", "tarde", "noche"]);
+  });
   it("después de Reyes de 2027 ya no queda ninguna cita de esta Navidad", () => {
     const ids = upcomingEvents(new Date(2027, 0, 6)).map((x) => x.e.id);
     expect(ids.some((id) => id.startsWith("nadal-2026") || id === "reis-2027")).toBe(false);
@@ -467,6 +477,30 @@ describe("agenda: actividades dentro de una cita de varios días", () => {
     expect(cine.sessions?.map((x) => `${x.date.day} ${x.time}`)).toEqual(["18 21:00", "20 20:00"]);
     expect(upcomingEvents(new Date(2026, 11, 18)).map(({ e }) => e.id)).toContain("cine-2026-12-18");
     expect(ongoingEvents(new Date(2026, 11, 21)).map((x) => x.id)).not.toContain("cine-2026-12-18");
+  });
+
+  it("la cartelera de enero de 2027 del cine del Consell sale con sus películas y sesiones", () => {
+    // entradesformentera.cat (Sala de Cultura del Consell), cartel «Cinema Formentera – Gener 2027», leído el 22-12-2026.
+    const cines = EVENTS.filter((e) => e.id.startsWith("cine-2027-01"));
+    expect(cines.map((e) => e.name)).toEqual([
+      "Cine: «Juegos del hambre»",
+      "Cine: «El mal padre»",
+      "Cine: «Club Kid»",
+      "Cine: «Encanteri: Benvinguts a Hexe»",
+    ]);
+    expect(cines.map((e) => e.sessions?.map((x) => `${x.date.day}/${x.date.month} ${x.time}`))).toEqual([
+      ["8/1 21:00", "10/1 20:00"],
+      ["15/1 21:00", "17/1 20:00"],
+      ["22/1 21:00", "24/1 20:00"],
+      ["29/1 18:00", "31/1 18:00"],
+    ]);
+    for (const c of cines) {
+      expect(c.source?.url, c.id).toBe("https://entradesformentera.cat/cinema-formentera-gener-2027/");
+      expect(c.place, c.id).toBe("Sala de Cultura (Cine), Sant Francesc");
+    }
+    // Aún no salen como «Estos días» en Navidad, y el viernes 8 la primera ya es una cita de hoy.
+    expect(ongoingEvents(new Date(2026, 11, 28)).some((x) => x.id.startsWith("cine-2027"))).toBe(false);
+    expect(upcomingEvents(new Date(2027, 0, 8)).map(({ e }) => e.id)[0]).toBe("cine-2027-01-08");
   });
 
   it("el mismo día, el belén de la tarde sale antes que el cine de la noche", () => {

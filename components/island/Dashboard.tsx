@@ -26,8 +26,8 @@ function AgendaCard({ today }: { today?: string }) {
   const next = upcomingEvents(ref, communityEvents)
     .map(({ e, days }) => ({ e, days: now ? days : null }))
     .slice(0, 3);
-  // Citas de varios días que siguen abiertas (Mercat de Nadal, exposiciones…): las dos que acaban antes.
-  const ongoing = ongoingEvents(ref, communityEvents).slice(0, 2);
+  // Citas de varios días que siguen abiertas (Mercat de Nadal, exposiciones…): las tres que acaban antes.
+  const ongoing = ongoingEvents(ref, communityEvents).slice(0, 3);
   const month = ref?.getMonth() ?? 0;
   const marketsOpen = month >= 4 && month <= 9;
   return (
@@ -74,14 +74,17 @@ function AgendaCard({ today }: { today?: string }) {
 /* ---------- Recomendado (rota solo, se puede pausar) ---------- */
 type Pick = { tag: string; title: string; text: string; photo?: Photo; href: string; cta: string; external?: boolean };
 
-function usePicks(): Pick[] {
+/** `today`: día del servidor. Hasta saber la hora del navegador elige con él los sitios que abren en esta época,
+ *  para que el carrusel no cambie de tamaño al hidratar (y Google también los vea). */
+function usePicks(today?: string): Pick[] {
   const { hours } = useIsland();
-  const now = useNow(60_000);
+  const clock = useNow(60_000);
   return useMemo(() => {
+    const now = clock ?? (today ? dayFromISO(today) : null);
     const pharmacy = SERVICE_GROUPS.find((g) => g.id === "farmacias")!.items[0];
     const taxi = SERVICE_GROUPS.find((g) => g.id === "taxis")!.items[0];
     const acts = ACTIVITIES.filter((a) => ["espalmador", "torre-gavina", "punta-prima", "faro-mola"].includes(a.id));
-    // Sitios para comer: abiertos ahora primero y nunca los cerrados (con la hora, en el navegador).
+    // Sitios para comer: abiertos ahora primero y nunca los cerrados (antes de hidratar aún no hay horarios: cuenta solo la temporada).
     const eat = now
       ? byOpenFirst(PLACES, now, hours)
           .filter((p) => placeStatus(p, now, hours[p.id]).state !== "closed")
@@ -93,11 +96,11 @@ function usePicks(): Pick[] {
       { tag: "Servicio", title: taxi.name, text: taxi.detail ?? "", href: `tel:+34${taxi.phone}`, cta: `Llamar al ${formatPhone(taxi.phone!)}` },
       { tag: "Servicio", title: pharmacy.name, text: pharmacy.address ?? "", href: `tel:+34${pharmacy.phone}`, cta: `Llamar al ${formatPhone(pharmacy.phone!)}` },
     ];
-  }, [hours, now]);
+  }, [hours, clock, today]);
 }
 
-function RecommendedCard() {
-  const picks = usePicks();
+function RecommendedCard({ today }: { today?: string }) {
+  const picks = usePicks(today);
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
@@ -108,7 +111,8 @@ function RecommendedCard() {
     return () => clearInterval(id);
   }, [paused, hover, picks.length]);
 
-  const p = picks[i % picks.length];
+  const current = i % picks.length;
+  const p = picks[current];
   return (
     <div className="card flex flex-col overflow-hidden" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} aria-roledescription="carrusel">
       <div className="relative aspect-[16/9] bg-ocean-soft">
@@ -127,22 +131,32 @@ function RecommendedCard() {
         <a href={p.href} {...(p.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="link mt-auto pt-2 self-start">
           {p.cta} <Arrow />
         </a>
-        <div className="mt-3 flex items-center justify-between">
-          <div className="flex gap-1.5" role="tablist" aria-label="Recomendaciones">
+        <div className="mt-3 flex items-center justify-between gap-2">
+          {/* Punto pequeño, zona de toque de 24 px. */}
+          <div className="-ml-0.5 flex" role="tablist" aria-label="Recomendaciones">
             {picks.map((_, n) => (
               <button
                 key={n}
                 type="button"
                 role="tab"
-                aria-selected={n === i}
+                aria-selected={n === current}
                 aria-label={`Recomendación ${n + 1} de ${picks.length}`}
                 onClick={() => setI(n)}
-                className={`h-2 rounded-full transition-all ${n === i ? "w-6 bg-ocean" : "w-2 bg-line hover:bg-muted"}`}
-              />
+                className="group/dot grid h-9 w-6 place-items-center"
+              >
+                <span className={`h-2 rounded-full transition-all ${n === current ? "w-5 bg-ocean" : "w-2 bg-line group-hover/dot:bg-muted"}`} />
+              </button>
             ))}
           </div>
-          <button type="button" onClick={() => setPaused((v) => !v)} className="btn btn-secondary btn-sm !min-h-9 !px-3 text-[14px]" aria-pressed={paused}>
-            {paused ? "Reanudar" : "Pausar"}
+          <button
+            type="button"
+            onClick={() => setPaused((v) => !v)}
+            aria-label={paused ? "Reanudar las recomendaciones" : "Pausar las recomendaciones"}
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-mist transition hover:bg-line"
+          >
+            <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden="true">
+              <path d={paused ? "M4.5 2.5v11l9-5.5z" : "M4 3h3v10H4zM9 3h3v10H9z"} />
+            </svg>
           </button>
         </div>
       </div>
@@ -161,7 +175,7 @@ function JoinCard() {
   const [tab, setTab] = useState(JOIN[0].id);
   const t = JOIN.find((j) => j.id === tab)!;
   return (
-    <div className="flex flex-col rounded-[20px] bg-ink p-5 text-white md:p-6">
+    <div className="flex flex-col rounded-[28px] bg-gradient-to-b from-ocean to-deep p-5 text-white md:p-6">
       <span className="grid size-11 place-items-center rounded-2xl bg-white/10">
         <IconBriefcase className="size-5" />
       </span>
@@ -207,7 +221,7 @@ export function Dashboard({ today }: { today?: string }) {
       </div>
       <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <AgendaCard today={today} />
-        <RecommendedCard />
+        <RecommendedCard today={today} />
         <JoinCard />
       </div>
       <p className="mt-4 flex flex-wrap items-center gap-2 text-[15px] text-muted">
