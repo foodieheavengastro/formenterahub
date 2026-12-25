@@ -208,11 +208,18 @@ const DOCK = [
 export function Hero() {
   const frame = useRef<HTMLDivElement>(null);
   return (
-    <section data-enter aria-labelledby="hero-h" className="relative isolate overflow-hidden pt-3 pb-6 md:pt-5 md:pb-10">
+    <section data-enter aria-labelledby="hero-h" className="relative isolate overflow-hidden pt-3 pb-6 md:pt-5 md:pb-10 lg:pb-[72px]">
       {/* Fondo: la misma foto, desenfocada y apagada, como marco */}
       <div aria-hidden="true" className="absolute inset-0 -z-10">
         <Image src="/img/photo-f124923756-500.webp" alt="" fill sizes="50vw" className="scale-110 object-cover opacity-35 blur-2xl saturate-50" />
         <div className="absolute inset-0 bg-gradient-to-b from-mist/40 via-mist/70 to-[#eef8f6]" />
+        {/* Escritorio: mar a los lados de la portada */}
+        <div className="sea-hero">
+          <span className="sea-hero-rizos" />
+          <span className="sea-hero-salpas sea-hero-izq" />
+          <span className="sea-hero-salpas sea-hero-der" />
+          <span className="sea-hero-posidonia" />
+        </div>
       </div>
 
       <div className={wrap}>

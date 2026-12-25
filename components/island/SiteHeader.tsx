@@ -50,8 +50,14 @@ export function SiteHeader() {
     document.documentElement.style.overflow = open ? "hidden" : "";
   }, [open]);
 
-  const bar = current === "trabajo" ? { href: "/trabajo", label: "Busco trabajo", short: "Trabajo" } : { href: "#playas", label: "Ver la playa de hoy", short: "Ver playas" };
-  const hideBar = heroVisible || current === "playas";
+  // En «La playa de hoy» la barra no se esconde (así «Pregúntame» no queda suelto sobre las playas): lleva a lo siguiente útil, la agenda.
+  const bar =
+    current === "trabajo"
+      ? { href: "/trabajo", label: "Busco trabajo", short: "Trabajo" }
+      : current === "playas"
+        ? { href: "#agenda", label: "Ver la agenda", short: "Agenda" }
+        : { href: "#playas", label: "Ver la playa de hoy", short: "Ver playas" };
+  const hideBar = heroVisible;
 
   return (
     <>

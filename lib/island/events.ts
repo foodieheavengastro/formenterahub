@@ -39,7 +39,8 @@ export type EventSession = { date: EventDate; time: string; name: string };
  *  El 20-12-2026, listado (del 20-12 al 5-1) y ficha 4101: todo coincide; la cabalgata sigue sin horario y el cine sigue sin cartelera después del 20.
  *  El 21-12-2026, listado (del 21-12 al 5-1) y fichas 4099, 4101, 4105 y 4112: todo coincide; la cabalgata sigue sin horario y no hay cine nuevo.
  *  El 22-12-2026, listado (del 22-12 al 5-1) y fichas 4099 y 4101: todo coincide; la cabalgata sigue sin horario. Cine de enero
- *  (cuatro películas) leído en la web de entradas del Consell, entradesformentera.cat, que no sale en agendaformentera.cat. */
+ *  (cuatro películas) leído en la web de entradas del Consell, entradesformentera.cat, que no sale en agendaformentera.cat.
+ *  El 25-12-2026, listado (del 25-12 al 5-1), fichas 4099, 4101 y 4105 y entradesformentera.cat: todo coincide; la cabalgata sigue sin horario. */
 export const CONSELL_AGENDA = { name: "Agenda Formentera (Consell)", url: "http://www.agendaformentera.cat/" };
 const CONSELL_LISTADO = { name: "Agenda Formentera (Consell)", url: "https://www.agendaformentera.cat/listado-eventos.php?lang=es" };
 const consellFicha = (id: number) => ({ name: "Agenda Formentera (Consell)", url: `https://www.agendaformentera.cat/evento.php?id_evento=${id}` });

@@ -326,6 +326,25 @@ test('en el móvil, el asistente va dentro de la barra de abajo y no tapa el con
   }
 });
 
+test('en el móvil, en «La playa de hoy» la barra de abajo sigue y «Pregúntame» no queda suelto sobre las playas', async ({ page }) => {
+  // Antes la barra se escondía en esta sección (su botón llevaba a ella misma) y «Pregúntame» flotaba sobre las tarjetas y el mapa.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  const bar = page.locator('nav[aria-label="Acción principal"]');
+  const ask = page.locator('button[aria-controls="asistente"]');
+  await expect(async () => {
+    await page.evaluate(() => window.scrollTo({ top: document.getElementById('playas')!.getBoundingClientRect().top + scrollY + 600, behavior: 'instant' }));
+    await expect(bar).not.toHaveAttribute('inert', /.*/, { timeout: 500 });
+  }).toPass();
+  const link = bar.getByRole('link');
+  await expect(link).toHaveAccessibleName('Ver la agenda');
+  await expect(link).toHaveAttribute('href', '#agenda');
+  await expect.poll(async () => { const b = (await bar.boundingBox())!; return Math.round(b.y + b.height); }).toBe(844);
+  const [b, a] = [(await bar.boundingBox())!, (await ask.boundingBox())!];
+  expect(a.y, '«Pregúntame» va dentro de la barra').toBeGreaterThanOrEqual(b.y);
+});
+
 test('fondos marinos: decorativos, cargan y no estorban', async ({ page }) => {
   const failed: string[] = [];
   page.on('response', (r) => { if (r.url().includes('/fondos/') && r.status() >= 400) failed.push(r.url()); });
@@ -342,6 +361,17 @@ test('fondos marinos: decorativos, cargan y no estorban', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   }
   expect(failed).toEqual([]);
+});
+
+test('fondo marino a los lados de la portada, solo en escritorio', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/');
+  const sea = page.locator('.sea-hero');
+  await expect(sea).toBeVisible();
+  await expect(page.locator('.sea-hero-salpas').first()).toHaveCSS('background-image', /salpas\.svg/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(sea).toBeHidden();
 });
 
 test('en el móvil, los textos secundarios de la portada se leen (contraste WCAG AA)', async ({ page }) => {

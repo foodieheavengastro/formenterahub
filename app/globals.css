@@ -413,6 +413,53 @@ a {
   .sea-peix-sec { right: -40px; width: 350px; }
 }
 
+/* A los lados de la portada, solo en escritorio: agua turquesa, salpas y posidonia. */
+.sea-hero { display: none; }
+@media (min-width: 1024px) {
+  .sea-hero {
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: linear-gradient(180deg, #8fd3cf 0%, #b4e5e0 55%, #d3efeb 100%);
+  }
+  .sea-hero > span { position: absolute; background-repeat: no-repeat; background-size: contain; }
+  .sea-hero-rizos {
+    inset: 0;
+    background-image: url(/fondos/rizos.svg);
+    background-repeat: repeat !important;
+    background-size: 1200px 600px !important;
+    opacity: 0.55;
+  }
+  .sea-hero-posidonia {
+    inset-inline: 0;
+    bottom: -6px;
+    height: 360px;
+    background-image: url(/fondos/posidonia.svg);
+    background-repeat: repeat-x !important;
+    background-size: auto 100% !important;
+  }
+  .sea-hero-salpas {
+    width: max(0px, calc((100% - 1240px) / 2 - 12px));
+    aspect-ratio: 880 / 320;
+    background-image: url(/fondos/salpas.svg);
+  }
+  .sea-hero-izq { left: 6px; top: 210px; }
+  .sea-hero-der { right: 6px; top: 430px; scale: -1 1; }
+  /* La ola que separa los demás tramos, también entre la portada y la carta. */
+  .sea-orilla::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(100% - 1px);
+    height: clamp(30px, 4.4vw, 64px);
+    background: var(--ground);
+    -webkit-mask: url(/fondos/ola.svg) -240px 100% / auto 100% repeat-x;
+    mask: url(/fondos/ola.svg) -240px 100% / auto 100% repeat-x;
+    pointer-events: none;
+  }
+}
+
 @keyframes enter-rise {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
