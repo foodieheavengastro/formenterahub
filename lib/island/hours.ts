@@ -1,12 +1,14 @@
 import "server-only";
 import { cacheLife } from "next/cache";
-import type { HoursMap, PlaceHours } from "./opening";
+import { fromGooglePlace, type HoursMap, type PlaceHours } from "./opening";
 import { PLACES } from "./places";
 
 /**
  * Horarios reales desde Google Places (API nueva). Necesita GOOGLE_PLACES_API_KEY.
  * Se piden una vez al día (17 sitios ≈ 510 consultas al mes, dentro del cupo gratuito);
- * el «abierto ahora» se calcula en el navegador con esos horarios.
+ * el «abierto ahora» se calcula en el navegador con esos horarios. Además del horario de siempre se pide el de esta
+ * semana (`currentOpeningHours`), que trae los días de fiesta (cierra en Navidad, abre menos el 31…). Los dos campos
+ * son del mismo nivel de precio (Text Search Enterprise), así que no cambia lo que cuesta.
  * Sin clave devuelve {} y la web ordena solo por temporada.
  */
 export async function getPlaceHours(): Promise<HoursMap> {
@@ -22,7 +24,7 @@ export async function getPlaceHours(): Promise<HoursMap> {
           headers: {
             "Content-Type": "application/json",
             "X-Goog-Api-Key": key,
-            "X-Goog-FieldMask": "places.businessStatus,places.regularOpeningHours.periods",
+            "X-Goog-FieldMask": "places.businessStatus,places.regularOpeningHours.periods,places.currentOpeningHours.periods,places.currentOpeningHours.specialDays",
           },
           body: JSON.stringify({
             textQuery: p.query,
@@ -34,7 +36,7 @@ export async function getPlaceHours(): Promise<HoursMap> {
         if (!r.ok) return null;
         const place = (await r.json()).places?.[0];
         if (!place) return null;
-        return [p.id, { periods: place.regularOpeningHours?.periods ?? [], status: place.businessStatus }];
+        return [p.id, fromGooglePlace(place)];
       } catch {
         return null;
       }

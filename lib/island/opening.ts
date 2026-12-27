@@ -1,10 +1,65 @@
 // ¿Está abierto ahora? Horarios con el formato de Google Places (día 0 = domingo), en hora de Madrid.
 import { isOffSeason, isWinterClosure, type Place } from "./places";
 
-type Point = { day: number; hour: number; minute: number };
+type GoogleDate = { year: number; month: number; day: number };
+type Point = { day: number; hour: number; minute: number; date?: GoogleDate };
 export type Period = { open: Point; close?: Point };
-export type PlaceHours = { periods: Period[]; status?: "OPERATIONAL" | "CLOSED_TEMPORARILY" | "CLOSED_PERMANENTLY" };
+/** Un día de fiesta (Navidad, Año Nuevo…) con su horario de ese día; sin turnos = cerrado. Fecha en Madrid, AAAA-MM-DD. */
+export type SpecialDay = { date: string; periods: Period[] };
+export type PlaceHours = {
+  periods: Period[];
+  status?: "OPERATIONAL" | "CLOSED_TEMPORARILY" | "CLOSED_PERMANENTLY";
+  special?: SpecialDay[];
+};
 export type HoursMap = Record<string, PlaceHours>;
+
+/** Lo que devuelve Google Places (API nueva) de un sitio, solo los campos que pedimos. */
+export type GooglePlace = {
+  businessStatus?: string;
+  regularOpeningHours?: { periods?: Period[] };
+  currentOpeningHours?: { periods?: Period[]; specialDays?: { date: GoogleDate }[] };
+};
+
+const isoDate = (d: GoogleDate) => `${d.year}-${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}`;
+
+/**
+ * Pasa la respuesta de Google al formato que guardamos. El horario de siempre va en `periods`; los días de fiesta
+ * de la semana que viene (cierra en Navidad, abre menos el 31…), en `special`, con los turnos que empiezan ese día.
+ */
+export function fromGooglePlace(place: GooglePlace): PlaceHours {
+  const hours: PlaceHours = { periods: place.regularOpeningHours?.periods ?? [], status: place.businessStatus as PlaceHours["status"] };
+  const current = place.currentOpeningHours;
+  if (current?.specialDays?.length) {
+    hours.special = current.specialDays.map(({ date }) => {
+      const iso = isoDate(date);
+      return { date: iso, periods: (current.periods ?? []).filter((p) => p.open.date && isoDate(p.open.date) === iso) };
+    });
+  }
+  return hours;
+}
+
+/** Día de Madrid (AAAA-MM-DD) de una fecha, y el de N días después. */
+function madridISO(date: Date, plusDays = 0) {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+  if (!plusDays) return today;
+  const d = new Date(`${today}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + plusDays);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Turnos de esta semana: los de siempre, salvo los días de fiesta que caen de hoy a dentro de seis días, que van con
+ * su horario de ese día. Los días de fiesta ya pasados no cuentan (los horarios se guardan un día o más).
+ */
+export function weekPeriods(hours: PlaceHours, date: Date): Period[] {
+  if (!hours.special?.length) return hours.periods;
+  const from = madridISO(date);
+  const to = madridISO(date, 6);
+  const special = hours.special.filter((s) => s.date >= from && s.date <= to);
+  if (!special.length) return hours.periods;
+  const replaced = new Set(special.map((s) => new Date(`${s.date}T12:00:00Z`).getUTCDay()));
+  return [...hours.periods.filter((p) => !replaced.has(p.open.day)), ...special.flatMap((s) => s.periods)];
+}
 
 export type OpenState = "open" | "unknown" | "closed";
 export type OpenStatus = { state: OpenState; label: string };
@@ -57,7 +112,7 @@ export function placeStatus(place: Place, date: Date, hours?: PlaceHours): OpenS
   if (hours?.periods.length && place.seasonal && isWinterClosure(date)) return { state: "closed", label: "Suele cerrar en invierno · llama antes" };
   if (hours?.periods.length) {
     const now = madridMinute(date);
-    const { open, at } = openInfo(hours.periods, now);
+    const { open, at } = openInfo(weekPeriods(hours, date), now);
     if (open) return { state: "open", label: at === null ? "Abierto ahora" : `Abierto ahora · cierra a las ${hhmm(at)}` };
     return { state: "closed", label: at === null ? "Cerrado" : `Cerrado · abre ${when(at, now)}` };
   }

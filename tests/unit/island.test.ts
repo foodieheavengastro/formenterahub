@@ -586,3 +586,53 @@ describe("agenda: eventos de la comunidad en el navegador (panel y asistente)", 
     expect(Object.keys(e)).not.toContain("contact_phone");
   });
 });
+
+import { fromGooglePlace } from "@/lib/island/opening";
+
+describe("horarios: días de fiesta (horario especial de Google)", () => {
+  // Como Cafè de Formentera 28: de lunes a sábado de 7:00 a 20:30. Visto en Maps el 26-12-2026:
+  // ese sábado (día después de Navidad) y el 1 de enero cierra; el 31 lo ponemos de 7:00 a 14:00.
+  const cafe = PLACES.find((p) => p.id === "cafe-formentera-28")!;
+  const regular: Period[] = [1, 2, 3, 4, 5, 6].map((d) => ({ open: { day: d, hour: 7, minute: 0 }, close: { day: d, hour: 20, minute: 30 } }));
+  const on = (y: number, m: number, d: number, day: number, h1: number, m1: number, h2: number, m2: number) => ({
+    open: { day, hour: h1, minute: m1, date: { year: y, month: m, day: d } },
+    close: { day, hour: h2, minute: m2, date: { year: y, month: m, day: d } },
+  });
+  // Lo que devuelve Google al pedirlo el sábado 26-12: la semana que viene, con las fechas de verdad.
+  const google = {
+    businessStatus: "OPERATIONAL",
+    regularOpeningHours: { periods: regular },
+    currentOpeningHours: {
+      periods: [on(2026, 12, 28, 1, 7, 0, 20, 30), on(2026, 12, 29, 2, 7, 0, 20, 30), on(2026, 12, 30, 3, 7, 0, 20, 30), on(2026, 12, 31, 4, 7, 0, 14, 0)],
+      specialDays: [{ date: { year: 2026, month: 12, day: 26 } }, { date: { year: 2026, month: 12, day: 31 } }, { date: { year: 2027, month: 1, day: 1 } }],
+    },
+  };
+  const hours = fromGooglePlace(google);
+
+  it("un día de fiesta en que cierra no sale «Abierto ahora», aunque sea su día de abrir", () => {
+    const st = placeStatus(cafe, new Date("2026-12-26T09:00:00Z"), hours); // sábado 26, 10:00 en Madrid
+    expect(st.state).toBe("closed");
+    expect(st.label).toBe("Cerrado · abre el lunes a las 07:00");
+  });
+
+  it("los días normales sigue el horario de siempre", () => {
+    expect(placeStatus(cafe, new Date("2026-12-28T09:00:00Z"), hours).label).toBe("Abierto ahora · cierra a las 20:30");
+  });
+
+  it("si ese día cambia la hora, usa la de ese día", () => {
+    expect(placeStatus(cafe, new Date("2026-12-31T12:00:00Z"), hours).label).toBe("Abierto ahora · cierra a las 14:00");
+    // El 31 a las 15:00 ya ha cerrado; el 1 de enero no abre, así que vuelve el sábado 2.
+    expect(placeStatus(cafe, new Date("2026-12-31T14:00:00Z"), hours).label).toBe("Cerrado · abre el sábado a las 07:00");
+  });
+
+  it("un día de fiesta que ya ha pasado no cuenta: la semana siguiente vuelve el horario de siempre", () => {
+    // Viernes 1 de enero (los horarios se guardan hasta un día o más): el sábado 26 ya pasó, el sábado 2 abre.
+    expect(placeStatus(cafe, new Date("2027-01-01T09:00:00Z"), hours).label).toBe("Cerrado · abre mañana a las 07:00");
+    expect(placeStatus(cafe, new Date("2027-01-02T09:00:00Z"), hours).label).toBe("Abierto ahora · cierra a las 20:30");
+  });
+
+  it("sin horario especial queda como antes", () => {
+    expect(fromGooglePlace({ businessStatus: "OPERATIONAL", regularOpeningHours: { periods: regular } })).toEqual({ periods: regular, status: "OPERATIONAL" });
+    expect(fromGooglePlace({ businessStatus: "CLOSED_TEMPORARILY" })).toEqual({ periods: [], status: "CLOSED_TEMPORARILY" });
+  });
+});
