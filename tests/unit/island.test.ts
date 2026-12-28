@@ -429,6 +429,10 @@ describe("agenda: citas de varios días («Estos días»)", () => {
     expect(ongoingEvents(new Date(2026, 11, 19)).map((x) => x.id)).not.toContain("expo-blai-bonet-2026");
     expect(ongoingEvents(new Date(2027, 0, 16)).some((x) => x.id.startsWith("nadal-2026"))).toBe(false);
   });
+  it("Fin de Año empieza pasada la medianoche: el 1 de enero sigue en «Estos días»", () => {
+    expect(ongoingEvents(new Date(2027, 0, 1)).map((x) => x.id)).toContain("nadal-2026-cap-any");
+    expect(ongoingEvents(new Date(2027, 0, 2)).map((x) => x.id)).not.toContain("nadal-2026-cap-any");
+  });
   it("las que acaban antes salen primero", () => {
     const ids = ongoingEvents(new Date(2026, 11, 14)).map((x) => x.id);
     expect(ids.indexOf("expo-blai-bonet-2026")).toBeLessThan(ids.indexOf("nadal-2026-mercat"));

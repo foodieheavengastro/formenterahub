@@ -404,6 +404,7 @@ export const EVENTS: readonly IslandEvent[] = [
     kind: "evento",
     place: "Mercat de Nadal, Sant Francesc",
     date: { month: 12, day: 31, year: 2026 },
+    until: { month: 1, day: 1, year: 2027 },
     time: "Desde la 1:00 (ya 1 de enero)",
     text: "Después de las campanadas, sesión del DJ Sr. Cardona en el Mercat de Nadal. Las casetas de comida y bebida abren hasta las 3:00.",
     // Desde el 04-12-2026 también está en la agenda oficial del Consell.
