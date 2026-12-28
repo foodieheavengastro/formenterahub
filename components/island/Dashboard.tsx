@@ -166,8 +166,8 @@ function RecommendedCard({ today }: { today?: string }) {
 
 /* ---------- Únete ---------- */
 const JOIN = [
-  { id: "trabajo", label: "Busco trabajo", title: "Encuentra trabajo para la temporada", text: "Deja tu perfil y te avisamos cuando un negocio de la isla busque a alguien como tú. Gratis.", href: "/trabajo", cta: "Apuntarme a la bolsa" },
-  { id: "personal", label: "Busco personal", title: "Candidatos filtrados para tu negocio", text: "Cuéntanos qué puesto necesitas y te enviamos perfiles de gente que ya está o viene a la isla.", href: "/personal", cta: "Pedir candidatos" },
+  { id: "trabajo", label: "Busco trabajo", title: "Encuentra trabajo para la temporada", text: "Deja tu perfil para la bolsa que estamos preparando. Gratis.", href: "/trabajo", cta: "Apuntarme a la bolsa" },
+  { id: "personal", label: "Busco personal", title: "¿Necesitas personal?", text: "Cuéntanos qué puesto necesitas. Estamos preparando la bolsa de trabajo.", href: "/personal", cta: "Contar qué necesito" },
   { id: "negocio", label: "Tengo un negocio", title: "Haz que te encuentren", text: "Aparece en la guía, publica tus eventos y llega a quien está en la isla hoy.", href: "/negocio", cta: "Dar de alta mi negocio" },
 ];
 

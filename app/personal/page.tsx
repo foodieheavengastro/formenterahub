@@ -5,7 +5,7 @@ import { HiringForm } from "./HiringForm";
 
 export const metadata: Metadata = {
   title: "Busco personal para mi negocio",
-  description: "Te enviamos candidatos filtrados para tu restaurante, chiringuito, hotel o tienda en Formentera.",
+  description: "Cuéntanos qué personal necesita tu restaurante, chiringuito, hotel o tienda en Formentera.",
 };
 
 export default function Personal() {
@@ -13,7 +13,7 @@ export default function Personal() {
     <>
       <FormShell
         title="Busco personal para mi negocio"
-        intro="Cuéntanos qué necesitas y te enviaremos candidatos filtrados."
+        intro="Estamos preparando la bolsa de trabajo. Cuéntanos qué necesitas y te contactaremos cuando esté en marcha."
       >
         <HiringForm />
       </FormShell>

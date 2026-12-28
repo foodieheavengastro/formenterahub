@@ -19,7 +19,7 @@ export function Jobs() {
             Trabajo de temporada en la isla
           </h2>
           <p className="mt-3 text-[17px] text-muted">
-            Deja tu perfil una vez y te avisamos por email o WhatsApp cuando un negocio de la isla busque a alguien como tú. Gratis, con o sin CV.
+            Deja tu perfil una vez para la bolsa que estamos preparando. Gratis, con o sin CV.
           </p>
           <ul className="mt-5 grid gap-2 text-[15px]">
             {["La temporada va de abril a octubre", "Lo mejor es buscar entre enero y marzo", "Borras tus datos cuando quieras"].map((t) => (

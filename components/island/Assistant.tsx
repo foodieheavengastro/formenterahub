@@ -321,7 +321,7 @@ export function Assistant() {
         case "negocio":
           return (
             <div>
-              <p>Si tienes un negocio en la isla, podemos enviarte candidatos o darte visibilidad en la guía.</p>
+              <p>Si tienes un negocio en la isla, cuéntanos qué necesitas: personal o visibilidad en la guía.</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <Link href="/personal" className="btn btn-primary btn-sm">
                   Busco personal

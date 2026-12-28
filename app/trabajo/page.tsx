@@ -6,7 +6,7 @@ import { JobsKit } from "@/components/island/JobsKit";
 
 export const metadata: Metadata = {
   title: "Busco trabajo en Formentera",
-  description: "Deja tu perfil y te avisamos de ofertas de trabajo en Formentera para la temporada.",
+  description: "Trabajo en Formentera: deja tu perfil para la bolsa que estamos preparando.",
 };
 
 export default function Trabajo() {
@@ -14,7 +14,7 @@ export default function Trabajo() {
     <>
       <FormShell
         title="Busco trabajo en Formentera"
-        intro="Déjanos tu perfil y te avisaremos cuando haya puestos que encajen contigo."
+        intro="Estamos preparando la bolsa de trabajo. Déjanos tu perfil y te contactaremos cuando esté en marcha."
       >
         <CandidateForm />
       </FormShell>

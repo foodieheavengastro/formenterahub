@@ -6,8 +6,8 @@ import { wrap } from "@/lib/island/layout";
 import { Arrow } from "./ui";
 
 const ENTRIES = [
-  { href: "/trabajo", title: "Busco trabajo", text: "Deja tu perfil y te avisamos de puestos en la isla." },
-  { href: "/personal", title: "Busco personal", text: "Te enviamos candidatos filtrados para tu negocio." },
+  { href: "/trabajo", title: "Busco trabajo", text: "Deja tu perfil para la bolsa que estamos preparando." },
+  { href: "/personal", title: "Busco personal", text: "Cuéntanos qué personal necesitas." },
   { href: "/negocio", title: "Tengo un negocio", text: "Más clientes, publicidad o tu evento en la agenda." },
 ];
 
