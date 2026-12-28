@@ -48,13 +48,15 @@ function madridISO(date: Date, plusDays = 0) {
 }
 
 /**
- * Turnos de esta semana: los de siempre, salvo los días de fiesta que caen de hoy a dentro de seis días, que van con
- * su horario de ese día. Los días de fiesta ya pasados no cuentan (los horarios se guardan un día o más).
+ * Turnos de esta semana: los de siempre, salvo los días de fiesta que caen en los próximos siete días, que van con
+ * su horario de ese día. Antes del mediodía la ventana empieza ayer, porque el turno de anoche puede seguir abierto.
+ * Los días de fiesta anteriores no cuentan (los horarios se guardan un día o más).
  */
 export function weekPeriods(hours: PlaceHours, date: Date): Period[] {
   if (!hours.special?.length) return hours.periods;
-  const from = madridISO(date);
-  const to = madridISO(date, 6);
+  const early = madridMinute(date) % 1440 < 12 * 60;
+  const from = madridISO(date, early ? -1 : 0);
+  const to = madridISO(date, early ? 5 : 6);
   const special = hours.special.filter((s) => s.date >= from && s.date <= to);
   if (!special.length) return hours.periods;
   const replaced = new Set(special.map((s) => new Date(`${s.date}T12:00:00Z`).getUTCDay()));

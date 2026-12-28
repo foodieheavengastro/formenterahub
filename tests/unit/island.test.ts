@@ -631,6 +631,19 @@ describe("horarios: días de fiesta (horario especial de Google)", () => {
     expect(placeStatus(cafe, new Date("2027-01-02T09:00:00Z"), hours).label).toBe("Abierto ahora · cierra a las 20:30");
   });
 
+  it("el turno especial de anoche sigue contando pasada la medianoche", () => {
+    const nochevieja = fromGooglePlace({
+      businessStatus: "OPERATIONAL",
+      regularOpeningHours: { periods: regular },
+      currentOpeningHours: {
+        periods: [{ open: { day: 4, hour: 20, minute: 0, date: { year: 2026, month: 12, day: 31 } }, close: { day: 5, hour: 3, minute: 0, date: { year: 2027, month: 1, day: 1 } } }],
+        specialDays: [{ date: { year: 2026, month: 12, day: 31 } }],
+      },
+    });
+    // 1 de enero, 02:00 en Madrid.
+    expect(placeStatus(cafe, new Date("2027-01-01T01:00:00Z"), nochevieja).label).toBe("Abierto ahora · cierra a las 03:00");
+  });
+
   it("sin horario especial queda como antes", () => {
     expect(fromGooglePlace({ businessStatus: "OPERATIONAL", regularOpeningHours: { periods: regular } })).toEqual({ periods: regular, status: "OPERATIONAL" });
     expect(fromGooglePlace({ businessStatus: "CLOSED_TEMPORARILY" })).toEqual({ periods: [], status: "CLOSED_TEMPORARILY" });
